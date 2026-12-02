@@ -1,0 +1,115 @@
+{
+  "timestamp": "2026-12-01T20:58:13Z",
+  "sourceMd5": "792e3963de89f70afc3dc2de04ddf57c",
+  "sourceBytes": 258690821,
+  "bounds": {
+    "Lima Centro": [
+      -77.055,
+      -12.07,
+      -77.015,
+      -12.033
+    ],
+    "Miraflores": [
+      -77.046,
+      -12.135,
+      -77.008,
+      -12.104
+    ],
+    "Barranco": [
+      -77.039,
+      -12.166,
+      -77.007,
+      -12.135
+    ],
+    "San Isidro": [
+      -77.073,
+      -12.104,
+      -77.016,
+      -12.078
+    ],
+    "Surco": [
+      -77.007,
+      -12.173,
+      -76.951,
+      -12.105
+    ]
+  },
+  "stats": {
+    "Lima Centro": {
+      "services": 2,
+      "parking": 14,
+      "meters": 24703,
+      "shared_lane": 2,
+      "track": 13,
+      "lane": 29,
+      "path": 73,
+      "cycleway": 45,
+      "components": 13,
+      "largestComponentVertices": 613
+    },
+    "Miraflores": {
+      "services": 9,
+      "parking": 44,
+      "meters": 23074,
+      "lane": 15,
+      "track": 30,
+      "shared_lane": 8,
+      "path": 20,
+      "cycleway": 49,
+      "components": 23,
+      "largestComponentVertices": 696
+    },
+    "Barranco": {
+      "parking": 9,
+      "services": 3,
+      "meters": 12510,
+      "shared_lane": 3,
+      "track": 15,
+      "path": 7,
+      "lane": 3,
+      "cycleway": 31,
+      "unknown": 3,
+      "components": 13,
+      "largestComponentVertices": 270
+    },
+    "San Isidro": {
+      "parking": 21,
+      "services": 6,
+      "meters": 44974,
+      "track": 108,
+      "lane": 27,
+      "shared_lane": 11,
+      "cycleway": 94,
+      "path": 15,
+      "components": 22,
+      "largestComponentVertices": 1224
+    },
+    "Surco": {
+      "parking": 9,
+      "services": 10,
+      "meters": 31239,
+      "lane": 39,
+      "path": 94,
+      "track": 5,
+      "unknown": 1,
+      "cycleway": 73,
+      "shared_lane": 2,
+      "components": 38,
+      "largestComponentVertices": 274
+    }
+  },
+  "sizes": {
+    "cycleways": {
+      "bytes": 266484,
+      "gzip": 45714
+    },
+    "parking": {
+      "bytes": 17796,
+      "gzip": 2204
+    },
+    "services": {
+      "bytes": 5616,
+      "gzip": 1024
+    }
+  }
+}
