@@ -18,3 +18,10 @@ export function formatDateTime(value: string) {
   }).format(new Date(value));
 }
 
+export function formatMeasuredDuration(seconds: number) {
+  const whole = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor(whole / 60) % 60;
+  return [hours ? `${hours} h` : '', hours || minutes ? `${minutes} min` : '', `${whole % 60} s`].filter(Boolean).join(' ');
+}
+

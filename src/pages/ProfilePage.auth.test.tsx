@@ -5,6 +5,8 @@ import type { AuthService, EcoRutaAuthUser } from '../services/auth/types';
 import { AuthProvider } from '../state/AuthContext';
 import { ProfilePage } from './ProfilePage';
 
+vi.mock('../state/DataContext', () => ({ useEcoRutaData: () => ({ trips: [], ready: true }) }));
+
 const testUser: EcoRutaAuthUser = {
   uid: 'firebase-user',
   email: 'persona@example.com',
@@ -33,6 +35,7 @@ describe('Profile account isolation', () => {
         listener(testUser);
         return () => undefined;
       }),
+      manageAccount: vi.fn(),
       register: vi.fn(),
       signIn: vi.fn(),
       resendEmailVerification: vi.fn(),

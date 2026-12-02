@@ -13,9 +13,10 @@ export interface PlaceSelection {
 export interface ExplorePlace extends PlaceSelection {
   categories: string[];
   distanceMeters?: number;
+  district?: string;
 }
 
-export type ExploreCategory = 'parks' | 'culture' | 'destinations';
+export type ExploreCategory = 'parks' | 'cycling' | 'culture' | 'destinations' | 'food' | 'recreation' | 'services' | 'transport';
 
 export type RouteMode = 'walk' | 'bicycle';
 
@@ -24,11 +25,22 @@ export interface RouteGeometry {
   coordinates: number[][] | number[][][];
 }
 
+export type RouteOptimization = 'balanced' | 'short';
+
 export interface RouteResult {
   mode: RouteMode;
   distanceMeters: number;
   durationSeconds: number;
   geometry: RouteGeometry;
+  maneuvers?: RouteManeuver[];
+  optimization?: RouteOptimization;
+}
+
+export interface RouteManeuver {
+  atMeters: number;
+  text: string;
+  street?: string;
+  type?: string;
 }
 
 export type EndpointRole = 'origin' | 'destination';

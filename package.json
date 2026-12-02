@@ -1,11 +1,12 @@
 {
   "name": "ecoruta",
   "private": true,
-  "version": "0.7.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
+    "build:android": "VITE_ENVIRONMENT_API_URL= tsc -b && VITE_ENVIRONMENT_API_URL= vite build",
     "build:pages": "tsc -b && vite build --mode github-pages",
     "preview": "vite preview --host 0.0.0.0",
     "preview:pages": "vite preview --mode github-pages --host 0.0.0.0",
@@ -15,6 +16,7 @@
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^8.1.1",
+    "@capacitor/android": "8.6.2",
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.2",
     "@capacitor/filesystem": "^8.1.5",
@@ -24,6 +26,7 @@
     "@capacitor/share": "^8.0.3",
     "firebase": "^12.19.0",
     "idb": "^8.0.4",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.73.0",
     "maplibre-gl": "^6.18.0",
     "react": "^19.3.1",

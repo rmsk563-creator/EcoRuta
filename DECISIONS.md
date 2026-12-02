@@ -120,3 +120,9 @@
 - El backend no guarda conversaciones. El historial permanece desactivado por defecto; si el usuario lo activa, se conserva solo en el dispositivo y no se envía como contexto.
 - El cliente queda preparado detrás de `VITE_ECO_AI_API_URL`. Sin una URL HTTPS aprobada, la conversación permanece desactivada y no aparenta estar disponible.
 - No se creó cuenta, recurso remoto ni despliegue. Workers Paid, métodos de pago y consumo facturable siguen prohibidos sin autorización expresa.
+
+## Fase 13D · Cierre para EcoRuta 1.0
+
+El usuario confirmó 65/65 comprobaciones físicas de la build 33 en iPhone 15 Pro Max, con 0 fallidas y 0 no aplicables. Conservación 7/7, cuenta y seguridad 8/8, sincronización 8/8, funcionamiento local y sin Internet 12/12, privacidad y eliminación 10/10, diseño y accesibilidad 7/7 y navegación y Eco IA 13/13. Acumulado de la Fase 13: 242/242.
+
+Decisión aprobada: Firebase Spark y sincronización de producción desactivada. La Fase 13 se cierra para el alcance de EcoRuta 1.0. El piloto, sus reglas, pruebas y documentación se conservan. La activación y validación real entre dispositivos quedan aplazadas. La baja de Firebase Auth mantiene el flujo de confirmación y reautenticación, limpia los datos locales asociados al UID en esta instalación y conserva los datos compartidos y las copias externas. No se habilitan Firestore, Blaze ni Cloud Functions.

@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { IncidentReport } from '../components/IncidentReport';
+import './rubric.css';
 import { ExternalLink, HeartHandshake, Leaf, MapPinned, ShieldCheck } from 'lucide-react';
 import { SiFacebook, SiTiktok, SiYoutube } from 'react-icons/si';
 import { ExternalLinkAnchor } from '../components/ExternalLinkAnchor';
@@ -26,14 +29,33 @@ const socialLinks = [
   },
 ];
 
+const questions = [
+  ['¿Cómo calculo una ruta?', 'Busca un destino en Mapa o Explorar, selecciona un origen y compara las rutas a pie y en bicicleta.'],
+  ['¿Puedo usar EcoRuta sin cuenta?', 'Sí. Mapa, Explorar y tus datos locales funcionan como invitado. Eco IA requiere una cuenta con correo verificado.'],
+  ['¿Qué puedo consultar sin Internet?', 'Puedes abrir datos locales y el catálogo de transporte instalado. Las rutas nuevas, las teselas remotas y Eco IA requieren conexión.'],
+  ['¿Qué significa CO₂ evitado?', 'Es una estimación que usa 0,20 kg de CO₂ por kilómetro cuando confirmas la sustitución de un viaje en automóvil.'],
+  ['¿Dónde gestiono mis datos?', 'En Perfil → Privacidad y datos puedes revisar, exportar o eliminar la información.'],
+];
+
 export function AboutPage() {
   return (
-    <div className="page about-page">
+    <div className="page about-page rubric-page">
       <header className="page-header">
         <p className="eyebrow"><Leaf aria-hidden="true" /> Acerca de EcoRuta</p>
-        <h1>Movilidad sostenible, explicada con honestidad.</h1>
+        <h1>Ayuda y contacto</h1>
         <p>EcoRuta nace en Lima para hacer más visibles las alternativas activas y el impacto de cada decisión cotidiana.</p>
       </header>
+
+      <section className="rubric-card" aria-labelledby="faq-title">
+        <h2 id="faq-title">Preguntas frecuentes</h2>
+        {questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+      </section>
+      <section className="rubric-card" aria-labelledby="contact-title">
+        <h2 id="contact-title">Contacto</h2>
+        <p><a href="mailto:rmsk563@gmail.com">rmsk563@gmail.com</a></p>
+        <Link to="/profile/privacy">Privacidad y datos</Link>
+      </section>
+      <IncidentReport />
 
       <section className="mission-panel" aria-labelledby="mission-title">
         <div className="mission-panel__mark"><MapPinned aria-hidden="true" /></div>

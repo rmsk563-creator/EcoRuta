@@ -24,23 +24,29 @@ export function useDeviceLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
   const [position, setPosition] = useState<Coordinates | null>(null);
   const [accuracy, setAccuracy] = useState<number | null>(null);
+  const [timestamp, setTimestamp] = useState<number | null>(null);
   const [error, setError] = useState('');
   const watchId = useRef<string | null>(null);
   const mounted = useRef(true);
+  const attempt = useRef<symbol | null>(null);
 
   const stop = useCallback(async () => {
+    attempt.current = null;
     const id = watchId.current;
     watchId.current = null;
-    if (id) await Geolocation.clearWatch({ id }).catch(() => undefined);
     if (mounted.current) setStatus('idle');
+    if (id) await Geolocation.clearWatch({ id }).catch(() => undefined);
   }, []);
 
   const start = useCallback(async () => {
-    if (status === 'requesting' || status === 'tracking') return;
+    if (attempt.current || document.hidden) return;
+    const idForAttempt = Symbol('gps-watch');
+    attempt.current = idForAttempt;
     setStatus('requesting');
     setError('');
 
     if (!Capacitor.isNativePlatform() && !window.isSecureContext) {
+      attempt.current = null;
       setStatus('error');
       setError('El GPS web requiere HTTPS o localhost. Abre EcoRuta mediante una conexión segura.');
       return;
@@ -49,7 +55,9 @@ export function useDeviceLocation() {
     try {
       if (Capacitor.isNativePlatform()) {
         const permission = await Geolocation.requestPermissions({ permissions: ['location'] });
+        if (attempt.current !== idForAttempt) return;
         if (permission.location !== 'granted') {
+          attempt.current = null;
           setStatus('denied');
           setError('No se concedió acceso a tu ubicación. Puedes elegir el origen en el mapa.');
           return;
@@ -64,39 +72,50 @@ export function useDeviceLocation() {
           minimumUpdateInterval: 5_000,
         },
         (result, watchError) => {
-          if (!mounted.current) return;
+          if (!mounted.current || attempt.current !== idForAttempt) return;
           if (watchError || !result) {
+            attempt.current = null;
+            const previousWatch = watchId.current;
+            watchId.current = null;
+            if (previousWatch) void Geolocation.clearWatch({id:previousWatch}).catch(() => undefined);
             setStatus('error');
             setError(getLocationErrorMessage(watchError));
             return;
           }
           setPosition(toCoordinates(result));
           setAccuracy(result.coords.accuracy);
+          setTimestamp(result.timestamp);
           setStatus('tracking');
           setError('');
         },
       );
-      if (!mounted.current) {
+      if (!mounted.current || attempt.current !== idForAttempt) {
         await Geolocation.clearWatch({ id });
         return;
       }
       watchId.current = id;
     } catch (locationError) {
-      if (!mounted.current) return;
+      if (!mounted.current || attempt.current !== idForAttempt) return;
+      attempt.current = null;
       const message = getLocationErrorMessage(locationError);
       setStatus(message.startsWith('No se concedió') ? 'denied' : 'error');
       setError(message);
     }
-  }, [status]);
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
+    const visibility = () => { if (document.hidden) void stop(); };
+    document.addEventListener('visibilitychange', visibility);
     return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      attempt.current = null;
       mounted.current = false;
       const id = watchId.current;
-      if (id) void Geolocation.clearWatch({ id });
+      watchId.current = null;
+      if (id) void Geolocation.clearWatch({ id }).catch(() => undefined);
     };
-  }, []);
+  }, [stop]);
 
-  return { status, position, accuracy, error, start, stop };
+  return { status, position, accuracy, timestamp, error, start, stop };
 }

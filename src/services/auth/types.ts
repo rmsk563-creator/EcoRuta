@@ -16,7 +16,14 @@ export interface RegisterResult {
   verificationSent: boolean;
 }
 
+export type AccountChange =
+  | { kind: 'name'; name: string }
+  | { kind: 'password'; password: string; nextPassword: string }
+  | { kind: 'email'; password: string; nextEmail: string }
+  | { kind: 'delete'; password: string };
+
 export interface AuthService {
+  manageAccount: (uid: string, change: AccountChange) => Promise<EcoRutaAuthUser | null>;
   subscribe: (listener: (user: EcoRutaAuthUser | null) => void) => () => void;
   register: (input: RegisterInput) => Promise<RegisterResult>;
   signIn: (email: string, password: string) => Promise<EcoRutaAuthUser>;

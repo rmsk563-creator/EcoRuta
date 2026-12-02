@@ -1,0 +1,54 @@
+/* Shared layout tokens for the application surfaces. */
+:root {
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --control-touch: 2.75rem;
+  --type-page-title: clamp(1.65rem, 1.35rem + 1.15vw, 2.35rem);
+}
+
+:where(a, button, textarea, input, select, summary):focus-visible {
+  outline: 2px solid var(--accent, #28855b);
+  outline-offset: 3px;
+}
+
+.discovery__intro, .profile-identity > div, .activity-card, .impact-card {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.discovery__intro h1, .profile-identity h1, .impact-heading h1 {
+  font-size: var(--type-page-title);
+  text-wrap: balance;
+}
+
+.discovery__hero, .profile-identity {
+  padding-block: clamp(var(--space-3), 2.5vw, var(--space-6));
+}
+
+.discovery__art {
+  width: clamp(3.5rem, 12vw, 7rem);
+  height: clamp(3.5rem, 12vw, 7rem);
+}
+
+.profile-menu__item, .discovery__refresh, .discovery__location,
+.impact-segments > button {
+  min-block-size: var(--control-touch);
+}
+
+.activity-card {
+  gap: var(--space-3);
+}
+
+@media (max-width: 380px) {
+  .discovery__art { display: none; }
+  .impact-segments { flex-wrap: wrap; }
+  .profile-identity { gap: var(--space-3); }
+}
+
+@media (min-width: 1024px) {
+  .impact-page, .discovery { margin-inline: auto; width: min(100%, 74rem); }
+  .profile-page { margin-inline: auto; width: min(100%, 53rem); }
+}

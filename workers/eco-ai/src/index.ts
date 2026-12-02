@@ -1,4 +1,5 @@
-import { authenticateRequest, AuthenticationError } from './auth';
+import { localImpactReply, resolveLocalImpact } from '../../../src/services/ecoAi/localImpact';
+import { authenticateRequest, AuthenticationError, AuthenticationUnavailable } from './auth';
 import { UserRateLimiter } from './rateLimiter';
 import { parseChatRequest, RequestValidationError } from './request';
 import type { Env, RateLimitResult } from './types';
@@ -7,6 +8,28 @@ import { askWorkersAi, ProviderError } from './workersAi';
 export { UserRateLimiter };
 
 const MAX_BODY_BYTES = 4_096;
+const MAX_CONTEXT_BODY_BYTES = 8_192;
+class BodyTooLarge extends Error {}
+
+async function readBody(request: Request, max: number) {
+  if (Number(request.headers.get('Content-Length')) > max) throw new BodyTooLarge();
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder('utf-8',{fatal:true});
+  let size = 0, text = '';
+  try {
+    while (true) {
+      const { done,value } = await reader.read();
+      if (done) {
+        try { return text + decoder.decode(); }
+        catch { throw new RequestValidationError('Codificación no válida.'); }
+      }
+      size += value.length;
+      if (size > max) { void reader.cancel().catch(() => undefined); throw new BodyTooLarge(); }
+      try { text += decoder.decode(value,{stream:true}); } catch { throw new RequestValidationError('Codificación no válida.'); }
+    }
+  } finally { reader.releaseLock(); }
+}
 
 function securityHeaders(origin?: string): HeadersInit {
   return {
@@ -80,17 +103,16 @@ export default {
       return json({ status: 'ok', service: 'ecoruta-eco-ai' }, 200, origin);
     }
 
-    if (request.method !== 'POST' || url.pathname !== '/v1/chat') {
+    const actions = url.pathname === '/v3/chat';
+    const contextual = actions || url.pathname === '/v2/chat';
+    if (request.method !== 'POST' || (!contextual && url.pathname !== '/v1/chat')) {
       return json({ error: 'Ruta no disponible.' }, 404, origin);
     }
 
     try {
-      const rawBody = await request.text();
-      if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-        return json({ error: 'La solicitud es demasiado grande.' }, 413, origin);
-      }
+      const rawBody = await readBody(request,contextual ? MAX_CONTEXT_BODY_BYTES : MAX_BODY_BYTES);
       const user = await authenticateRequest(request, env.FIREBASE_PROJECT_ID);
-      const payload = parseChatRequest(JSON.parse(rawBody));
+      const payload = parseChatRequest(JSON.parse(rawBody),contextual);
       const limit = await applyRateLimit(env, user.uid);
 
       const rateHeaders = {
@@ -106,13 +128,17 @@ export default {
         );
       }
 
-      const answer = await askWorkersAi(payload.message, env.AI);
+      const impact = actions ? resolveLocalImpact(payload.message) : undefined;
+      const answer = impact
+        ? { reply: localImpactReply, intent: 'mobility_guidance', destinationQuery: null, requiresMapConfirmation: false, action: impact }
+        : await askWorkersAi(payload.message, env.AI, payload.context, actions);
       return json({ answer }, 200, origin, rateHeaders);
     } catch (error) {
+      if (error instanceof BodyTooLarge) return json({ error: 'La solicitud es demasiado grande.' }, 413, origin);
+      if (error instanceof AuthenticationUnavailable) return json({ error: error.message }, 503, origin);
       if (error instanceof AuthenticationError) return json({ error: error.message }, 401, origin);
-      if (error instanceof RequestValidationError || error instanceof SyntaxError) {
-        return json({ error: error instanceof Error ? error.message : 'La solicitud no es válida.' }, 400, origin);
-      }
+      if (error instanceof RequestValidationError) return json({ error: error.message }, 400, origin);
+      if (error instanceof SyntaxError) return json({ error: 'La solicitud no contiene JSON válido.' }, 400, origin);
       if (error instanceof ProviderError) return json({ error: error.message }, error.status, origin);
       return json({ error: 'Eco IA no está disponible en este momento.' }, 500, origin);
     }

@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BellOff,
+  Compass,
   CircleHelp,
   LogIn,
   LogOut,
@@ -11,8 +12,11 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAccountAvatar } from '../hooks/useAccountAvatar';
 import { getAuthErrorMessage } from '../services/auth/errors';
 import { useAuth } from '../state/AuthContext';
+import './accountManagement.css';
+import { AchievementSummary } from '../components/AchievementViews';
 
 export function ProfilePage() {
   const auth = useAuth();
@@ -20,6 +24,7 @@ export function ProfilePage() {
   const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState('');
   const signingOutRef = useRef(false);
+  const { avatar } = useAccountAvatar(auth.user?.uid);
   const displayName = auth.user?.displayName?.trim();
 
   const closeSession = async () => {
@@ -42,7 +47,7 @@ export function ProfilePage() {
     <div className="page profile-page">
       <header className="profile-identity">
         <span className="profile-identity__avatar" aria-hidden="true">
-          {displayName?.charAt(0).toLocaleUpperCase('es') || <UserRound />}
+          {avatar ? <img src={avatar} alt="" className="account-avatar-image" /> : displayName?.charAt(0).toLocaleUpperCase('es') || <UserRound />}
         </span>
         <div>
           <p className="kicker">Perfil</p>
@@ -53,6 +58,7 @@ export function ProfilePage() {
       </header>
 
       {message && <p className="inline-notice profile-message" role="status">{message}</p>}
+      <div className="profile-menu"><AchievementSummary profile /></div>
 
       <section className="profile-section" aria-labelledby="preferences-title">
         <h2 id="preferences-title">Preferencias</h2>
@@ -67,6 +73,11 @@ export function ProfilePage() {
             <span><strong>Preferencias de ruta</strong><small>Modalidad y unidades</small></span>
             <ArrowRight aria-hidden="true" />
           </Link>
+          <Link className="profile-menu__item" to="/profile/settings#personalization">
+            <span className="profile-menu__icon"><Compass aria-hidden="true" /></span>
+            <span><strong>Personalización de Eco IA</strong><small>Perfil de movilidad y fuentes locales</small></span>
+            <ArrowRight aria-hidden="true" />
+          </Link>
           <div className="profile-menu__item profile-menu__item--static">
             <span className="profile-menu__icon"><BellOff aria-hidden="true" /></span>
             <span><strong>Notificaciones</strong><small>EcoRuta no envía notificaciones</small></span>
@@ -77,7 +88,7 @@ export function ProfilePage() {
       <section className="profile-section" aria-labelledby="support-title">
         <h2 id="support-title">Privacidad y soporte</h2>
         <div className="profile-menu">
-          <Link className="profile-menu__item" to="/profile/settings#privacy">
+          <Link className="profile-menu__item" to="/profile/privacy">
             <span className="profile-menu__icon"><ShieldCheck aria-hidden="true" /></span>
             <span><strong>Privacidad y datos</strong><small>Copias, permisos y almacenamiento local</small></span>
             <ArrowRight aria-hidden="true" />
@@ -97,6 +108,7 @@ export function ProfilePage() {
         </div>
         {auth.user ? (
           <div className="profile-account__actions">
+            <Link className="button button--primary" to="/profile/account"><UserRound aria-hidden="true" /> Gestionar cuenta</Link>
             {!auth.user.emailVerified ? <Link className="button button--quiet" to="/account/verify"><ShieldCheck aria-hidden="true" /> Verificar correo</Link> : null}
             <button className="button button--quiet" type="button" onClick={() => void closeSession()} disabled={signingOut}>
               <LogOut aria-hidden="true" /> {signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}

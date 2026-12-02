@@ -13,3 +13,5 @@ function normalizeApiUrl(value: string | undefined) {
 
 export const ecoAiApiUrl = normalizeApiUrl(import.meta.env.VITE_ECO_AI_API_URL);
 export const isEcoAiConfigured = Boolean(ecoAiApiUrl);
+
+export const ecoAiActionsEnabled = import.meta.env.VITE_ECO_AI_ACTIONS === 'true';

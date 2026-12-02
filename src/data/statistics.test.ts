@@ -22,7 +22,9 @@ function trip(overrides: Partial<CompletedTrip>): CompletedTrip {
 describe('personal statistics', () => {
   it('calculates totals by mode and environmental estimate only for car replacements', () => {
     const totals = calculateTotals([
-      trip({ mode: 'walk', distanceMeters: 2_000, durationSeconds: 1_800, wouldReplaceCar: true }),
+      trip({ mode: 'walk', distanceMeters: 2_000, durationSeconds: 1_800, wouldReplaceCar: true, provider: 'gps',
+        gps: { startedAt: '2026-11-17T11:30:00-05:00', totalSeconds: 1800, arrived: true,
+          substitution: 'yes', reliableMeters: 2000, trace: [], traceLimited: false } }),
       trip({ mode: 'bicycle', distanceMeters: 5_000, durationSeconds: 1_200, wouldReplaceCar: false }),
     ]);
     expect(totals).toMatchObject({

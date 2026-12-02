@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { syncEmulatorEnabled } from '../services/sync/emulatorConfig';
 import { isFirebaseConfigured } from '../config/firebase';
 import { getAuthErrorMessage } from '../services/auth/errors';
-import type { AuthService, AuthServiceLoader, EcoRutaAuthUser, RegisterInput, RegisterResult } from '../services/auth/types';
+import type { AccountChange, AuthService, AuthServiceLoader, EcoRutaAuthUser, RegisterInput, RegisterResult } from '../services/auth/types';
 
 interface AuthContextValue {
+  manageAccount: (uid: string, change: AccountChange) => Promise<EcoRutaAuthUser | null>;
   configured: boolean;
   ready: boolean;
   user: EcoRutaAuthUser | null;
@@ -33,7 +35,7 @@ export function AuthProvider({
   configuredOverride?: boolean;
   serviceLoader?: AuthServiceLoader;
 }) {
-  const configured = configuredOverride ?? isFirebaseConfigured;
+  const configured = configuredOverride ?? (isFirebaseConfigured || syncEmulatorEnabled);
   const [ready, setReady] = useState(!configured);
   const [user, setUser] = useState<EcoRutaAuthUser | null>(null);
   const [initializationError, setInitializationError] = useState('');
@@ -100,7 +102,14 @@ export function AuthProvider({
     setUser(null);
   }, [getService]);
 
+  const manageAccount = useCallback(async (uid: string, change: AccountChange) => {
+    const nextUser = await (await getService()).manageAccount(uid, change);
+    setUser((current) => current?.uid === uid ? nextUser : current);
+    return nextUser;
+  }, [getService]);
+
   const value = useMemo<AuthContextValue>(() => ({
+    manageAccount,
     configured,
     ready,
     user,
@@ -112,7 +121,7 @@ export function AuthProvider({
     getIdToken,
     sendPasswordReset,
     signOut,
-  }), [configured, getIdToken, initializationError, ready, refreshUser, register, resendEmailVerification, sendPasswordReset, signIn, signOut, user]);
+  }), [manageAccount, configured, getIdToken, initializationError, ready, refreshUser, register, resendEmailVerification, sendPasswordReset, signIn, signOut, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -122,3 +131,5 @@ export function useAuth() {
   if (!context) throw new Error('useAuth must be used inside AuthProvider');
   return context;
 }
+
+export function useOptionalAuth() { return useContext(AuthContext); }

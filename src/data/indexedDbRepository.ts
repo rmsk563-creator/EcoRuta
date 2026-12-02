@@ -1,3 +1,4 @@
+import { decodeMobilityProfile, mobilityKey, parseMobilityProfile, type MobilityProfile } from './personalization';
 import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { EcoRutaStorageError, toStorageError } from './errors';
 import type { EcoRutaRepository } from './repository';
@@ -11,6 +12,8 @@ import {
   type ImportSummary,
 } from './types';
 import { isCompletedTrip, isFavorite } from './validation';
+import { emptyGoals, isGoalData, mergeGoals, type GoalData } from './goals';
+import { emptyAchievements, isAchievementData, mergeAchievements, type AchievementData } from './achievements';
 
 export const ECORUTA_DB_NAME = 'ecoruta-local-data';
 
@@ -127,10 +130,13 @@ export class IndexedDbEcoRutaRepository implements EcoRutaRepository {
     }
   }
 
-  async putTrip(trip: CompletedTrip) {
+  async putTrip(trip: CompletedTrip, insertOnly = false) {
     if (!isCompletedTrip(trip)) throw new EcoRutaStorageError('validation', 'El recorrido no contiene datos válidos.');
     try {
-      await (await this.db()).put('trips', trip);
+      const db = await this.db();
+      const transaction = db.transaction('trips', 'readwrite');
+      if (!insertOnly || !await transaction.store.getKey(trip.id)) await transaction.store.put(trip);
+      await transaction.done;
     } catch (error) {
       throw toStorageError(error);
     }
@@ -163,8 +169,34 @@ export class IndexedDbEcoRutaRepository implements EcoRutaRepository {
     }
   }
 
+  async readGoals() {
+    const row = await (await this.db()).get('metadata', 'goals-v1');
+    if (!row) return emptyGoals;
+    const value: unknown = JSON.parse(row.value);
+    if (!isGoalData(value)) throw new Error('Metas locales inválidas.');
+    return value;
+  }
+
+  async writeGoals(goals: GoalData) {
+    if (!isGoalData(goals)) throw new Error('Metas inválidas.');
+    await (await this.db()).put('metadata', { key: 'goals-v1', value: JSON.stringify(goals) });
+  }
+
+  async readAchievements() {
+    const row = await (await this.db()).get('metadata', 'achievements-v1');
+    if (!row) return emptyAchievements;
+    const value: unknown = JSON.parse(row.value);
+    if (!isAchievementData(value)) throw new Error('Logros locales inválidos.');
+    return value;
+  }
+
+  async writeAchievements(state: AchievementData) {
+    if (!isAchievementData(state)) throw new Error('Logros inválidos.');
+    await (await this.db()).put('metadata', { key: 'achievements-v1', value: JSON.stringify(state) });
+  }
+
   async exportData(): Promise<EcoRutaDataExport> {
-    const [favorites, trips] = await Promise.all([this.listFavorites(), this.listTrips()]);
+    const [favorites, trips, goals, achievements] = await Promise.all([this.listFavorites(), this.listTrips(), this.readGoals(), this.readAchievements()]);
     return {
       format: 'ecoruta-local-data',
       exportVersion: DATA_EXPORT_VERSION,
@@ -172,13 +204,15 @@ export class IndexedDbEcoRutaRepository implements EcoRutaRepository {
       exportedAt: new Date().toISOString(),
       favorites,
       trips,
+      goals,
+      achievements,
     };
   }
 
   async importData(data: EcoRutaDataExport, strategy: ImportStrategy): Promise<ImportSummary> {
     try {
       const database = await this.db();
-      const transaction = database.transaction(['favorites', 'trips'], 'readwrite');
+      const transaction = database.transaction(['favorites', 'trips', 'metadata'], 'readwrite');
       const favoriteStore = transaction.objectStore('favorites');
       const tripStore = transaction.objectStore('trips');
       if (strategy === 'replace') {
@@ -202,6 +236,24 @@ export class IndexedDbEcoRutaRepository implements EcoRutaRepository {
         await tripStore.put(trip);
         trips += 1;
       }
+      if (data.goals) {
+        const metadata = transaction.objectStore('metadata');
+        const existing = await metadata.get('goals-v1');
+        const local: unknown = existing ? JSON.parse(existing.value) : emptyGoals;
+        if (!isGoalData(local) || !isGoalData(data.goals)) throw new Error('Metas inválidas.');
+        const goals = strategy === 'merge' ? mergeGoals(local, data.goals) : data.goals;
+        if (!isGoalData(goals)) throw new Error('Demasiadas metas en la copia.');
+        await metadata.put({ key: 'goals-v1', value: JSON.stringify(goals) });
+      }
+      if (data.achievements) {
+        const metadata = transaction.objectStore('metadata');
+        const current = await metadata.get('achievements-v1');
+        const local: unknown = current ? JSON.parse(current.value) : emptyAchievements;
+        if (!isAchievementData(local) || !isAchievementData(data.achievements)) throw new Error('Logros inválidos.');
+        const state = strategy === 'merge' ? mergeAchievements(local,data.achievements) : data.achievements;
+        if (!isAchievementData(state)) throw new Error('Demasiados logros en la copia.');
+        await metadata.put({ key: 'achievements-v1', value: JSON.stringify(state) });
+      }
       await transaction.done;
       return { favorites, trips };
     } catch (error) {
@@ -213,9 +265,32 @@ export class IndexedDbEcoRutaRepository implements EcoRutaRepository {
     this.database?.close();
     this.database = null;
   }
+
+  async readMobility(uid: string) {
+    return decodeMobilityProfile((await (await this.db()).get('metadata', mobilityKey(uid)))?.value);
+  }
+
+  async writeMobility(uid: string, profile?: MobilityProfile) {
+    const db = await this.db();
+    const key = mobilityKey(uid);
+    if (!profile) { await db.delete('metadata', key); return; }
+    const normalized = parseMobilityProfile(profile);
+    if (!normalized) throw new Error('Preferencias de movilidad inválidas.');
+    await db.put('metadata', { key, value: JSON.stringify(normalized) });
+  }
+
+  async readChats(uid: string) {
+    return parseChatStore((await (await this.db()).get('metadata',chatKey(uid)))?.value);
+  }
+
+  async writeChats(uid: string, state?: ChatStore) {
+    if (!state) { await (await this.db()).delete('metadata', chatKey(uid)); return; }
+    await (await this.db()).put('metadata',{key:chatKey(uid),value:JSON.stringify(storedChats(state))});
+  }
 }
 
 export async function deleteEcoRutaDatabase(databaseName = ECORUTA_DB_NAME) {
   await deleteDB(databaseName);
 }
 
+import { chatKey, parseChatStore, storedChats, type ChatStore } from './ecoChats';

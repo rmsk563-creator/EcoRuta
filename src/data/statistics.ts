@@ -70,7 +70,7 @@ export function calculateTotals(trips: CompletedTrip[]): StatisticsTotals {
     result.durationSeconds += trip.durationSeconds;
     if (trip.mode === 'walk') result.walkMeters += trip.distanceMeters;
     else result.bicycleMeters += trip.distanceMeters;
-    if (trip.wouldReplaceCar) result.carReplacementMeters += trip.distanceMeters;
+    result.carReplacementMeters += eligibleCarMeters(trip);
     return result;
   }, {
     trips: 0,
@@ -83,6 +83,11 @@ export function calculateTotals(trips: CompletedTrip[]): StatisticsTotals {
   });
   totals.avoidedCo2Kg = (totals.carReplacementMeters / 1000) * CAR_CO2_KG_PER_KM;
   return totals;
+}
+
+export function eligibleCarMeters(trip: CompletedTrip) {
+  if (trip.provider === 'gps') return trip.gps?.substitution === 'yes' ? trip.gps.reliableMeters : 0;
+  return 0;
 }
 
 function inRange(trip: CompletedTrip, start: Date, end: Date) {

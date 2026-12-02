@@ -18,6 +18,7 @@ function createService() {
       listener(null);
       return () => undefined;
     }),
+    manageAccount: vi.fn(),
     register: vi.fn(async () => ({ user: testUser, verificationSent: true })),
     signIn: vi.fn(async () => ({ ...testUser, emailVerified: true })),
     resendEmailVerification: vi.fn(async () => undefined),

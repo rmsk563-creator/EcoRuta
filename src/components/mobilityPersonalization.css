@@ -1,0 +1,22 @@
+.mobility-settings,.mobility-settings form,.mobility-recommendations { display:grid; gap:1rem; min-width:0; }
+.mobility-settings header,.mobility-recommendations header { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
+.mobility-recommendations header { justify-content:space-between; }
+.mobility-settings header svg,.mobility-card > svg { color:var(--brand-strong); }
+.mobility-settings h2,.mobility-recommendations h3,.mobility-card h4,.mobility-card p,.mobility-settings p { margin:0; }
+.mobility-settings fieldset { min-width:0; margin:0; padding:.65rem; border:1px solid var(--border); border-radius:var(--radius-sm); }
+.mobility-settings legend { font-weight:700; }
+.mobility-inputs,.mobility-options,.mobility-card-grid { display:grid; gap:.6rem; }
+.mobility-inputs label { display:grid; gap:.35rem; min-width:0; }
+.mobility-settings select,.mobility-settings input[type=number] { border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); background:var(--surface); font:inherit; padding:.35rem; min-height:44px; width:100%; min-width:0; }
+.mobility-settings input[type=checkbox],.mobility-card progress { accent-color:var(--brand-strong); }
+.mobility-toggle { display:flex; align-items:center; gap:.5rem; min-height:44px; }
+.mobility-settings fieldset p,.mobility-card p { color:var(--text-muted); font-size:.9rem; line-height:1.4; }
+.mobility-actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+.mobility-actions button,.mobility-recommendations a,.mobility-recommendations button { min-height:44px; }
+.mobility-recommendations header a { display:inline-flex; align-items:center; }
+.mobility-confirm,.mobility-card { border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-raised); padding:.65rem; min-width:0; }
+.mobility-card { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:start; gap:.5rem; overflow-wrap:anywhere; }
+.mobility-card > .button { grid-column:2 / -1; justify-self:start; }
+.mobility-card .icon-button { min-width:44px; }
+.mobility-card progress { width:100%; min-width:0; }
+@media(min-width:600px){.mobility-inputs,.mobility-options,.mobility-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

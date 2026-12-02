@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createCompletedTrip, createFavoritePlace, createFavoriteRoute } from './factories';
 import { deleteEcoRutaDatabase, IndexedDbEcoRutaRepository } from './indexedDbRepository';
 import { parseDataExportText } from './validation';
+import { DATA_SCHEMA_VERSION } from './types';
 import type { PlaceSelection, RouteResult } from '../services/geoapify/types';
 
 const ORIGIN: PlaceSelection = {
@@ -99,7 +100,7 @@ describe('IndexedDbEcoRutaRepository', () => {
     await repository.close();
   });
 
-  it('migrates a version 1 database to schema version 2', async () => {
+  it('migrates a version 1 database to the current schema', async () => {
     const legacy = await openDB(databaseName, 1, {
       upgrade(database) {
         const favorites = database.createObjectStore('favorites', { keyPath: 'id' });
@@ -114,7 +115,7 @@ describe('IndexedDbEcoRutaRepository', () => {
     const repository = new IndexedDbEcoRutaRepository(databaseName);
     await repository.initialize();
     const migrated = await openDB(databaseName);
-    expect(migrated.version).toBe(2);
+    expect(migrated.version).toBe(DATA_SCHEMA_VERSION);
     expect(Array.from(migrated.transaction('favorites').store.indexNames)).toContain('by-kind');
     expect(Array.from(migrated.transaction('trips').store.indexNames)).toContain('by-mode');
     migrated.close();
@@ -127,3 +128,49 @@ describe('IndexedDbEcoRutaRepository', () => {
   });
 });
 
+
+it('isolates conversations by account across reopening and disables message retention independently of context', async () => {
+  const { appendTurn, newThread, emptyChatStore } = await import('./ecoChats');
+  const thread = appendTurn(newThread(), 'user', 'Parque Kennedy');
+  const first = new IndexedDbEcoRutaRepository(databaseName);
+  await first.writeChats('account-a', {keepHistory: true, context: false, threads: [thread]});
+  await first.close();
+  const reopened = new IndexedDbEcoRutaRepository(databaseName);
+  expect(await reopened.readChats('account-a')).toEqual({keepHistory: true, context: false, threads: [thread]});
+  expect(await reopened.readChats('account-b')).toBeUndefined();
+  await reopened.writeChats('account-a', {...emptyChatStore, context: true, threads: [thread]});
+  expect(await reopened.readChats('account-a')).toEqual({...emptyChatStore, context: true});
+  await reopened.close();
+});
+
+it('upgrades v5 and keeps mobility settings and dismissals isolated and out of backups', async () => {
+  const existing = await openDB(databaseName, 5, { upgrade(db) {
+    const favorites = db.createObjectStore('favorites', {keyPath:'id'});
+    favorites.createIndex('by-dedupe','dedupeKey',{unique:true});
+    favorites.createIndex('by-kind','kind');
+    favorites.createIndex('by-updated-at','updatedAt');
+    const trips = db.createObjectStore('trips', {keyPath:'id'});
+    trips.createIndex('by-completed-at','completedAt');
+    trips.createIndex('by-mode','mode');
+    db.createObjectStore('metadata',{keyPath:'key'});
+  }});
+  const place = createFavoritePlace(DESTINATION);
+  await existing.put('favorites', place);
+  existing.close();
+
+  const { defaultMobilityProfile, dismissRecommendation } = await import('./personalization');
+  const profile = dismissRecommendation({...defaultMobilityProfile,enabled:true,mode:'bicycle'},'plan:map');
+  const first = new IndexedDbEcoRutaRepository(databaseName);
+  await first.writeMobility('account-a',profile);
+  await first.writeMobility('account-b',{...defaultMobilityProfile,mode:'walk'});
+  await first.close();
+  const reopened = new IndexedDbEcoRutaRepository(databaseName);
+  expect(await reopened.readMobility('account-a')).toEqual(profile);
+  expect(await reopened.readMobility('account-b')).toMatchObject({enabled:false,mode:'walk',dismissed:[]});
+  expect(JSON.stringify(await reopened.exportData())).not.toContain('plan:map');
+  await reopened.writeMobility('account-a',undefined);
+  expect(await reopened.readMobility('account-a')).toBeUndefined();
+  expect(await reopened.readMobility('account-b')).toMatchObject({mode:'walk'});
+  expect(await reopened.listFavorites()).toEqual([place]);
+  await reopened.close();
+});

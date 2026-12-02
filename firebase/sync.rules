@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true;
+    }
+    function recentlyAuthenticated() {
+      return request.auth.token.auth_time is int
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 <= 300000;
+    }
+    function gate(uid) {
+      return get(/databases/$(database)/documents/syncAccounts/$(uid)).data;
+    }
+    function canWrite(uid) {
+      let control = gate(uid);
+      return control.phase == 'active' && request.resource.data.epoch == control.epoch;
+    }
+    function controlFields() {
+      let control = request.resource.data;
+      return control.keys().hasAll(['epoch','phase']) && control.keys().hasOnly(['epoch','phase'])
+        && control.epoch is int && control.epoch > 0 && control.epoch <= 1000000;
+    }
+    match /syncAccounts/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && controlFields() && request.resource.data.epoch == 1 && request.resource.data.phase == 'active';
+      allow update: if owner(uid) && controlFields()
+        && (request.resource.data.phase != 'closing' || recentlyAuthenticated()) &&
+        ((resource.data.phase == 'active' && request.resource.data.phase in ['purging','closing']
+            && request.resource.data.epoch == resource.data.epoch + 1)
+          || (resource.data.phase == 'purging' && request.resource.data.phase == 'closing'
+            && request.resource.data.epoch == resource.data.epoch));
+    }
+    function uuid(value) {
+      return value is string && value.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+    }
+    function envelope() {
+      let row = request.resource.data;
+      return row.keys().hasAll(['epoch','version','operation','value','updatedAt'])
+        && row.keys().hasOnly(['epoch','version','operation','value','updatedAt'])
+        && row.epoch is int && row.version is int && row.version > 0 && row.version <= 1000000
+        && uuid(row.operation) && row.updatedAt == request.time;
+    }
+    function favorite() {
+      let value = request.resource.data.value;
+      return value == null || (value is map && value.keys().hasAll(['alias'])
+        && value.keys().hasOnly(['alias']) && value.alias is string
+        && value.alias.size() > 0 && value.alias.size() <= 60
+        && value.alias.matches("^[\\p{L}][\\p{L}\\p{M} '-]*$"));
+    }
+    function validGoal() {
+      let value = request.resource.data.value;
+      return value == null || (value is map && value.keys().hasAll(['period','start','kind','mode','target'])
+        && value.keys().hasOnly(['period','start','kind','mode','target'])
+        && value.period in ['week','month','year'] && value.kind in ['distance','time','days']
+        && value.mode in ['all','walk','bicycle']
+        && value.start is string && value.start.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && value.target is number && value.target > 0
+        && value.target <= (value.period == 'week' ? 7 : value.period == 'month' ? 28 : 365)
+          * (value.kind == 'distance' ? 300 : value.kind == 'time' ? 1440 : 1)
+        && (value.kind == 'distance' || value.target is int));
+    }
+    match /syncAccounts/{uid}/favorites/{id} {
+      allow get: if owner(uid);
+      allow list: if owner(uid) && request.query.limit <= 201;
+      allow create: if owner(uid) && uuid(id) && canWrite(uid) && envelope() && favorite() && request.resource.data.version == 1;
+      allow update: if owner(uid) && uuid(id) && canWrite(uid) && envelope() && favorite() && request.resource.data.epoch == resource.data.epoch && request.resource.data.version == resource.data.version + 1 && request.resource.data.operation != resource.data.operation;
+
+    }
+    match /syncAccounts/{uid}/goals/{id} {
+      allow get: if owner(uid);
+      allow list: if owner(uid) && request.query.limit <= 201;
+      allow create: if owner(uid) && uuid(id) && canWrite(uid) && envelope() && validGoal() && request.resource.data.version == 1;
+      allow update: if owner(uid) && uuid(id) && canWrite(uid) && envelope() && validGoal() && request.resource.data.epoch == resource.data.epoch && request.resource.data.version == resource.data.version + 1 && request.resource.data.operation != resource.data.operation;
+
+    }
+  }
+}

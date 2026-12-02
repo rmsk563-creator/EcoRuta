@@ -1,0 +1,46 @@
+.account-management {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.account-management__header { display: grid; gap: 12px; justify-items: start; }
+.account-management__header :is(h1, p) { margin: 0; }
+.account-management__card {
+  display: grid;
+  gap: 12px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.account-management__card :is(h2, p, dl) { margin: 0; }
+.account-management__card dd { margin: 4px 0 12px; color: var(--text-muted); }
+.account-management__card dt { font-weight: 750; }
+.account-management__form { display: grid; gap: 12px; margin: 0; }
+.account-management__form label { display: grid; gap: 5px; font-weight: 650; }
+.account-management__form :is(input, select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+}
+.account-management :is(button, a.button, .account-option) { min-height: 44px; }
+.account-management__actions, .account-photo { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.account-avatar-image { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.account-option { display: flex; align-items: center; gap: 8px; }
+.account-option input { width: 18px; height: 18px; accent-color: var(--brand); flex: 0 0 auto; }
+.account-email, .account-management__card .profile-verification { display: flex; align-items: center; gap: 6px; }
+.account-management__card .profile-verification svg { width: 16px; height: 16px; }
+.account-management__danger { color: var(--danger); }
+@media (min-width: 620px) {
+  .account-management__form .button { justify-self: start; }
+}
+
+.account-management__card h2 > svg { width: 1em; height: 1em; vertical-align: -.1em; margin-inline-end: .25em; }

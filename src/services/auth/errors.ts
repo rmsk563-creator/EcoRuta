@@ -2,6 +2,14 @@ export function getAuthErrorMessage(error: unknown) {
   const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : '';
 
   switch (code) {
+    case 'auth/account-changed':
+    case 'auth/user-token-expired':
+    case 'auth/invalid-user-token':
+      return 'La sesión cambió o caducó. Vuelve a acceder para continuar.';
+    case 'auth/invalid-profile-name':
+      return 'Introduce un nombre de hasta 60 caracteres.';
+    case 'auth/email-unchanged':
+      return 'Introduce un correo diferente al actual.';
     case 'auth/invalid-email':
       return 'Revisa el formato del correo electrónico.';
     case 'auth/invalid-credential':

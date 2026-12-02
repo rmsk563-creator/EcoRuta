@@ -1,6 +1,6 @@
 import type { RouteMode } from '../services/geoapify/types';
 
-export const DATA_SCHEMA_VERSION = 2;
+export const DATA_SCHEMA_VERSION = 6;
 export const DATA_EXPORT_VERSION = 1;
 
 export interface StoredPlace {
@@ -42,8 +42,19 @@ export interface CompletedTrip {
   durationSeconds: number;
   completedAt: string;
   createdAt: string;
-  provider: 'geoapify';
+  provider: 'geoapify' | 'gps';
   wouldReplaceCar: boolean;
+  name?: string;
+  notes?: string;
+  gps?: {
+    startedAt: string;
+    totalSeconds: number;
+    arrived: boolean;
+    substitution: 'yes' | 'no' | 'unknown';
+    reliableMeters: number;
+    trace: [number, number][][];
+    traceLimited: boolean;
+  };
 }
 
 export interface EcoRutaDataExport {
@@ -53,6 +64,9 @@ export interface EcoRutaDataExport {
   exportedAt: string;
   favorites: Favorite[];
   trips: CompletedTrip[];
+  savedPlaces?: Partial<import('./savedPlaces').SavedPlaces>;
+  goals?: import('./goals').GoalData;
+  achievements?: import('./achievements').AchievementData;
 }
 
 export type ImportStrategy = 'merge' | 'replace';

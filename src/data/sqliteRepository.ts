@@ -1,3 +1,4 @@
+import { decodeMobilityProfile, parseMobilityProfile, type MobilityProfile } from './personalization';
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { EcoRutaStorageError, toStorageError } from './errors';
 import type { EcoRutaRepository } from './repository';
@@ -11,6 +12,8 @@ import {
   type ImportSummary,
 } from './types';
 import { isCompletedTrip, isFavorite } from './validation';
+import { emptyGoals, isGoalData, mergeGoals, type GoalData } from './goals';
+import { emptyAchievements, isAchievementData, mergeAchievements, type AchievementData } from './achievements';
 
 const DATABASE_NAME = 'ecoruta_local_data';
 
@@ -31,6 +34,10 @@ const upgrades = [
       'CREATE INDEX IF NOT EXISTS trips_mode_idx ON trips(mode);',
     ],
   },
+  { toVersion: 3, statements: ['CREATE TABLE IF NOT EXISTS goal_settings (id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL);'] },
+  { toVersion: 4, statements: ['CREATE TABLE IF NOT EXISTS achievement_settings (id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL);'] },
+  { toVersion: 5, statements: ['CREATE TABLE IF NOT EXISTS eco_ai_chats (account TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL);'] },
+  { toVersion: 6, statements: ['CREATE TABLE IF NOT EXISTS eco_ai_mobility (account TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL);'] },
 ];
 
 function parseRows<T>(rows: unknown[], guard: (value: unknown) => value is T, label: string) {
@@ -107,11 +114,13 @@ export class SQLiteEcoRutaRepository implements EcoRutaRepository {
     }
   }
 
-  async putTrip(trip: CompletedTrip) {
+  async putTrip(trip: CompletedTrip, insertOnly = false) {
     if (!isCompletedTrip(trip)) throw new EcoRutaStorageError('validation', 'El recorrido no contiene datos válidos.');
     try {
       await (await this.db()).run(
-        'INSERT OR REPLACE INTO trips (id, completed_at, mode, payload) VALUES (?, ?, ?, ?);',
+        insertOnly
+          ? 'INSERT OR IGNORE INTO trips (id, completed_at, mode, payload) VALUES (?, ?, ?, ?);'
+          : 'INSERT OR REPLACE INTO trips (id, completed_at, mode, payload) VALUES (?, ?, ?, ?);',
         [trip.id, trip.completedAt, trip.mode, JSON.stringify(trip)],
       );
     } catch (error) {
@@ -129,8 +138,28 @@ export class SQLiteEcoRutaRepository implements EcoRutaRepository {
     ]);
   }
 
+  async readGoals() {
+    const { values } = await (await this.db()).query('SELECT payload FROM goal_settings WHERE id = 1;');
+    return parseRows(values ?? [], isGoalData, 'Metas')[0] ?? emptyGoals;
+  }
+
+  async writeGoals(goals: GoalData) {
+    if (!isGoalData(goals)) throw new Error('Metas inválidas.');
+    await (await this.db()).run('INSERT OR REPLACE INTO goal_settings(id, payload) VALUES (1, ?);', [JSON.stringify(goals)]);
+  }
+
+  async readAchievements() {
+    const { values } = await (await this.db()).query('SELECT payload FROM achievement_settings WHERE id = 1;');
+    return parseRows(values ?? [], isAchievementData, 'Logros')[0] ?? emptyAchievements;
+  }
+
+  async writeAchievements(state: AchievementData) {
+    if (!isAchievementData(state)) throw new Error('Logros inválidos.');
+    await (await this.db()).run('INSERT OR REPLACE INTO achievement_settings(id,payload) VALUES (1,?);', [JSON.stringify(state)]);
+  }
+
   async exportData(): Promise<EcoRutaDataExport> {
-    const [favorites, trips] = await Promise.all([this.listFavorites(), this.listTrips()]);
+    const [favorites, trips, goals, achievements] = await Promise.all([this.listFavorites(), this.listTrips(), this.readGoals(), this.readAchievements()]);
     return {
       format: 'ecoruta-local-data',
       exportVersion: DATA_EXPORT_VERSION,
@@ -138,6 +167,8 @@ export class SQLiteEcoRutaRepository implements EcoRutaRepository {
       exportedAt: new Date().toISOString(),
       favorites,
       trips,
+      goals,
+      achievements,
     };
   }
 
@@ -162,6 +193,8 @@ export class SQLiteEcoRutaRepository implements EcoRutaRepository {
       await this.putTrip(trip);
       trips += 1;
     }
+    if (data.goals) await this.writeGoals(strategy === 'merge' ? mergeGoals(await this.readGoals(), data.goals) : data.goals);
+    if (data.achievements) await this.writeAchievements(strategy === 'merge' ? mergeAchievements(await this.readAchievements(),data.achievements) : data.achievements);
     return { favorites, trips };
   }
 
@@ -171,5 +204,30 @@ export class SQLiteEcoRutaRepository implements EcoRutaRepository {
     await this.sqlite.closeConnection(DATABASE_NAME, false);
     this.connection = null;
   }
+
+  async readMobility(uid: string) {
+    const { values } = await (await this.db()).query('SELECT payload FROM eco_ai_mobility WHERE account = ?;', [uid]);
+    return decodeMobilityProfile(values?.[0]?.payload);
+  }
+
+  async writeMobility(uid: string, profile?: MobilityProfile) {
+    const db = await this.db();
+    if (!profile) { await db.run('DELETE FROM eco_ai_mobility WHERE account = ?;', [uid]); return; }
+    const normalized = parseMobilityProfile(profile);
+    if (!normalized) throw new Error('Preferencias de movilidad inválidas.');
+    await db.run('INSERT OR REPLACE INTO eco_ai_mobility(account,payload) VALUES (?,?);', [uid, JSON.stringify(normalized)]);
+  }
+
+  async readChats(uid: string) {
+    const { values } = await (await this.db()).query('SELECT payload FROM eco_ai_chats WHERE account = ?;',[uid]);
+    return parseChatStore(values?.[0]?.payload);
+  }
+
+  async writeChats(uid: string, state?: ChatStore) {
+    if (!state) { await (await this.db()).run('DELETE FROM eco_ai_chats WHERE account = ?;', [uid]); return; }
+    await (await this.db()).run('INSERT OR REPLACE INTO eco_ai_chats(account,payload) VALUES (?,?);',
+      [uid,JSON.stringify(storedChats(state))]);
+  }
 }
 
+import { parseChatStore, storedChats, type ChatStore } from './ecoChats';

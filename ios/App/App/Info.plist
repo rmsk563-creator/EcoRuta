@@ -22,12 +22,34 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.ecoruta.app.navigation</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ecoruta-navigation</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>EcoRuta usa tu ubicación solo mientras utilizas el mapa para establecer el origen y seguir tu posición.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>audio</string>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>EcoRuta usa tu ubicación solo mientras utilizas el mapa para establecer el origen y seguir tu posición.</string>
+	<string>EcoRuta usa tu ubicación para planificar rutas y, durante un recorrido que inicies, para guiarte con la pantalla bloqueada o en segundo plano. Puedes pausar o finalizar el recorrido para detenerla.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>EcoRuta usa el micrófono al dictar un mensaje de Eco IA. No guarda grabaciones.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>EcoRuta transcribe en tu iPhone el mensaje que decides dictar.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

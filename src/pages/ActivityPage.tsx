@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, Clock3, Heart, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Clock3, Heart, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEcoRutaData } from '../state/DataContext';
 
@@ -20,11 +20,6 @@ export function ActivityPage() {
         <Link className="activity-card" to="/history">
           <span><Clock3 aria-hidden="true" /></span>
           <div><p>Historial</p><strong>{trips.length} recorridos</strong><small>Solo actividades confirmadas</small></div>
-          <ArrowRight aria-hidden="true" />
-        </Link>
-        <Link className="activity-card" to="/statistics">
-          <span><BarChart3 aria-hidden="true" /></span>
-          <div><p>Estadísticas</p><strong>Resumen personal</strong><small>Distancia, tiempo e impacto estimado</small></div>
           <ArrowRight aria-hidden="true" />
         </Link>
       </div>

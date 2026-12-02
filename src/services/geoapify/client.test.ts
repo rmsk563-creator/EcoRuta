@@ -68,6 +68,23 @@ describe('Geoapify client', () => {
     expect(url.searchParams.get('waypoints')).toBe('-12.04,-77.04|-12.1,-77.02');
   });
 
+  it('requests a shorter profile only on demand and keeps its cache separate from the primary route', async () => {
+    const body = { features: [{
+      properties: { distance: 900, time: 400 },
+      geometry: { type: 'LineString', coordinates: [[-77.04, -12.04], [-77.02, -12.1]] },
+    }] };
+    const fetchMock = vi.fn(async () => jsonResponse(body));
+    vi.stubGlobal('fetch', fetchMock);
+    const { calculateRoute } = await import('./client');
+    const origin = { latitude: -12.04, longitude: -77.04 };
+    const destination = { latitude: -12.1, longitude: -77.02 };
+    expect((await calculateRoute(origin, destination, 'walk')).optimization).toBeUndefined();
+    expect((await calculateRoute(origin, destination, 'walk', undefined, 'short')).optimization).toBe('short');
+    await calculateRoute(origin, destination, 'walk', undefined, 'short');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenLastCalledWith(expect.stringContaining('type=short'), expect.any(Object));
+  });
+
   it('maps quota responses to a comprehensible error', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({}, 429)));
     const { searchLimaPlaces } = await import('./client');
@@ -115,3 +132,18 @@ describe('Geoapify client', () => {
     expect(url.searchParams.get('bias')).toBe('proximity:-77.04,-12.11');
   });
 });
+  it('deduplicates cycling shop lookups and cancels subscribers independently', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ features: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { exploreLimaPlaces } = await import('./client');
+    const controller = new AbortController();
+    const first = exploreLimaPlaces('cycling', null, controller.signal);
+    const second = exploreLimaPlaces('cycling');
+    controller.abort();
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(second).resolves.toEqual([]);
+    await expect(exploreLimaPlaces('cycling')).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get('categories'))
+      .toBe('commercial.outdoor_and_sport.bicycle');
+  });

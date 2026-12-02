@@ -1,7 +1,8 @@
 import { Bike, Footprints, Heart, MapPin, Pencil, Route, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
+import { PersonalPlaces } from '../components/PersonalPlaces';
 import type { Favorite } from '../data/types';
 import { favoriteToMapNavigationState } from '../navigation/mapState';
 import { useEcoRutaData } from '../state/DataContext';
@@ -10,6 +11,14 @@ type SortOption = 'recent' | 'name' | 'type';
 
 export function FavoritesPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const collections = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (location.state?.openCollections === true) {
+      collections.current?.scrollIntoView?.({ block: 'start' });
+      collections.current?.focus({ preventScroll: true });
+    }
+  }, [location.key, location.state]);
   const { favorites, ready, error, clearError, renameFavorite, deleteFavorite } = useEcoRutaData();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortOption>('recent');
@@ -63,6 +72,7 @@ export function FavoritesPage() {
       </header>
 
       {(error || message) && <div className="inline-notice" role="status"><p>{error || message}</p><button type="button" onClick={() => { clearError(); setMessage(''); }}>Cerrar</button></div>}
+      <div ref={collections} tabIndex={-1}><PersonalPlaces /></div>
 
       {!ready ? <div className="data-loading" role="status">Cargando favoritos locales…</div> : favorites.length === 0 ? (
         <EmptyState icon={Heart} title="Aún no tienes favoritos" description="Guarda un lugar o una ruta después de calcularla en el mapa." actionLabel="Abrir el mapa" actionTo="/" />

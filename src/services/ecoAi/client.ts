@@ -1,4 +1,6 @@
 import { EcoAiError, type EcoAiAnswer } from './types';
+import { parseEcoAction } from './actions';
+import type { ContextTurn } from './context';
 
 const REQUEST_TIMEOUT_MS = 18_000;
 
@@ -31,21 +33,21 @@ async function readPayload(response: Response): Promise<{ answer?: unknown; erro
   }
 }
 
-export async function sendEcoAiMessage(apiUrl: string, message: string, idToken: string, signal?: AbortSignal): Promise<EcoAiAnswer> {
+export async function sendEcoAiMessage(apiUrl: string, message: string, idToken: string, signal?: AbortSignal, context?: ContextTurn[], actions = false): Promise<EcoAiAnswer> {
   if (!apiUrl) throw new EcoAiError('configuration', 'Eco IA todavía no está conectada en este dispositivo.');
   const controller = new AbortController();
   const unlink = linkAbortSignal(signal, controller);
   const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${apiUrl}/v1/chat`, {
+    const response = await fetch(`${apiUrl}/${actions ? 'v3' : context ? 'v2' : 'v1'}/chat`, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${idToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify(context ? { message, context } : { message }),
       signal: controller.signal,
     });
     const payload = await readPayload(response);
@@ -60,7 +62,11 @@ export async function sendEcoAiMessage(apiUrl: string, message: string, idToken:
     if (response.status >= 500) throw new EcoAiError('service', serverMessage || 'Eco IA no está disponible en este momento.', response.status);
     if (!response.ok) throw new EcoAiError('service', serverMessage || 'Eco IA no pudo procesar el mensaje.', response.status);
     if (!isAnswer(payload.answer)) throw new EcoAiError('invalid-response', 'Eco IA recibió una respuesta no válida.');
-    return payload.answer;
+    if (!actions) return payload.answer;
+    const proposal = payload.answer.action;
+    const action = parseEcoAction(proposal);
+    if (proposal !== null && !action) throw new EcoAiError('invalid-response', 'Eco IA propuso una acción no válida.');
+    return { ...payload.answer, action };
   } catch (error) {
     if (error instanceof EcoAiError) throw error;
     if (error instanceof DOMException && error.name === 'AbortError') {

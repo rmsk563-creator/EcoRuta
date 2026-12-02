@@ -1,0 +1,13 @@
+{
+  "name": "ecoruta-environment",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-24",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": {
+    "ALLOWED_ORIGINS": "capacitor://localhost,https://rmsk563-creator.github.io,http://localhost:4191,http://127.0.0.1:4191"
+  },
+  "ratelimits": [{ "name": "WEATHER_LIMIT", "namespace_id": "100015", "simple": { "limit": 240, "period": 60 } }],
+  "durable_objects": { "bindings": [{ "name": "CACHE", "class_name": "ForecastCache" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ForecastCache"] }]
+}

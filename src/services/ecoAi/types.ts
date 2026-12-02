@@ -1,7 +1,10 @@
+import type { EcoAction } from './actions';
+
 export type EcoAiIntent = 'mobility_guidance' | 'destination_plan' | 'out_of_scope';
 
 export interface EcoAiAnswer {
   reply: string;
+  action?: EcoAction | null;
   intent: EcoAiIntent;
   destinationQuery: string | null;
   requiresMapConfirmation: boolean;

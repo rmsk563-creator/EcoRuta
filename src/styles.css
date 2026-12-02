@@ -352,7 +352,7 @@ h3 {
 
 .bottom-nav__inner {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   width: min(100%, 360px);
   min-height: var(--bottom-nav-height);
   margin: 0 auto;
@@ -4211,6 +4211,16 @@ h3 {
   .map-page .maplibregl-ctrl-top-left {
     left: 8px;
   }
+
+  .map-page .maplibregl-ctrl-top-left .maplibregl-ctrl-attrib.maplibregl-compact-show {
+    box-sizing: border-box;
+    max-width: min(45ch, calc(100vw - 78px));
+  }
+
+  .map-page .maplibregl-ctrl-attrib-inner {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -4242,7 +4252,7 @@ h3 {
 }
 
 .bottom-nav__inner {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   width: min(100%, 430px);
 }
 

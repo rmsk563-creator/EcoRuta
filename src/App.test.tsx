@@ -18,6 +18,8 @@ vi.mock('./config/geoapify', async () => {
 
 vi.mock('./config/ecoAi', () => ({
   ecoAiApiUrl: 'https://eco-ai.example.workers.dev',
+  ecoAiActionsEnabled: false,
+
 }));
 
 function renderApp(initialPath = '/') {
@@ -74,7 +76,7 @@ describe('EcoRuta app shell', () => {
   it('navigates to the official social links', async () => {
     renderApp('/about');
 
-    expect(screen.getByRole('link', { name: /facebook/i })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /facebook/i })).toHaveAttribute(
       'href',
       'https://www.facebook.com/profile.php?id=61596786530370&locale=es_LA',
     );
@@ -86,7 +88,7 @@ describe('EcoRuta app shell', () => {
     const user = userEvent.setup();
     renderApp('/profile/settings');
 
-    await user.click(screen.getByRole('radio', { name: /oscuro/i }));
+    await user.click(await screen.findByRole('radio', { name: /oscuro/i }));
 
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
     expect(screen.getByRole('radio', { name: /oscuro/i })).toHaveAttribute('aria-checked', 'true');
@@ -96,7 +98,7 @@ describe('EcoRuta app shell', () => {
     const user = userEvent.setup();
     renderApp('/profile/settings');
 
-    await user.click(screen.getByRole('radio', { name: /morado/i }));
+    await user.click(await screen.findByRole('radio', { name: /morado/i }));
 
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-accent', 'purple'));
     expect(screen.getByRole('radio', { name: /morado/i })).toHaveAttribute('aria-checked', 'true');
@@ -106,7 +108,7 @@ describe('EcoRuta app shell', () => {
     const user = userEvent.setup();
     renderApp('/profile/settings');
 
-    await user.click(screen.getByRole('radio', { name: /oscuro/i }));
+    await user.click(await screen.findByRole('radio', { name: /oscuro/i }));
     await user.click(screen.getByRole('button', { name: /restablecer configuración/i }));
     await user.click(screen.getByRole('button', { name: /^restablecer$/i }));
 

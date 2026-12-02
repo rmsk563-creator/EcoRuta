@@ -1,7 +1,7 @@
 import { geoapifyApiKey, LIMA_BOUNDS, LIMA_CENTER } from '../../config/geoapify';
 import { GeoapifyError } from './errors';
 import { geoapifyRequestManager } from './requestManager';
-import type { Coordinates, ExploreCategory, ExplorePlace, PlaceSelection, RouteGeometry, RouteMode, RouteResult } from './types';
+import type { Coordinates, ExploreCategory, ExplorePlace, PlaceSelection, RouteGeometry, RouteMode, RouteOptimization, RouteResult } from './types';
 
 const API_BASE_URL = 'https://api.geoapify.com/v1';
 const PLACES_API_BASE_URL = 'https://api.geoapify.com/v2';
@@ -14,6 +14,44 @@ interface CacheEntry<T> {
 }
 
 const cache = new Map<string, CacheEntry<unknown>>();
+const pendingPlaces = new Map<string, {
+  controller: AbortController; request: Promise<PlacesFeatureCollection>; subscribers: number;
+}>();
+
+function requestPlaces(key: string, parameters: URLSearchParams, signal?: AbortSignal) {
+  if (signal?.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
+  let pending = pendingPlaces.get(key);
+  if (!pending) {
+    const controller = new AbortController();
+    const request = requestJson<PlacesFeatureCollection>('/places', parameters, controller.signal, PLACES_API_BASE_URL)
+      .finally(() => {
+        if (pendingPlaces.get(key)?.controller === controller) pendingPlaces.delete(key);
+      });
+    pending = { controller, request, subscribers: 0 };
+    pendingPlaces.set(key, pending);
+  }
+  const shared = pending;
+  shared.subscribers++;
+  return new Promise<PlacesFeatureCollection>((resolve, reject) => {
+    function finish() {
+      signal?.removeEventListener('abort', cancel);
+      shared.subscribers--;
+    }
+    function cancel() {
+      finish();
+      if (shared.subscribers === 0 && pendingPlaces.get(key) === shared) {
+        pendingPlaces.delete(key);
+        shared.controller.abort();
+      }
+      reject(new DOMException('Aborted', 'AbortError'));
+    }
+    signal?.addEventListener('abort', cancel, { once: true });
+    shared.request.then(
+      value => { if (!signal?.aborted) { finish(); resolve(value); } },
+      error => { if (!signal?.aborted) { finish(); reject(error); } },
+    );
+  });
+}
 
 interface GeoapifyPlace {
   place_id?: string;
@@ -21,6 +59,8 @@ interface GeoapifyPlace {
   formatted?: string;
   address_line1?: string;
   address_line2?: string;
+  district?: string;
+  suburb?: string;
   lat?: number;
   lon?: number;
 }
@@ -33,6 +73,12 @@ interface RouteFeature {
   properties?: {
     distance?: number;
     time?: number;
+    legs?: { steps?: {
+      distance?: number;
+      instruction?: { text?: string; type?: string; exitRoadName?: string[] };
+      name?: string;
+      maneuver?: { type?: string };
+    }[] }[];
   };
   geometry?: RouteGeometry;
 }
@@ -54,8 +100,13 @@ interface PlacesFeatureCollection {
 
 const EXPLORE_CATEGORIES: Record<ExploreCategory, string> = {
   parks: 'leisure.park',
+  cycling: 'commercial.outdoor_and_sport.bicycle',
   culture: 'entertainment.culture,entertainment.museum',
-  destinations: 'tourism.attraction,tourism.sights',
+  destinations: 'tourism.sights,tourism.attraction.viewpoint',
+  food: 'catering.cafe,catering.restaurant',
+  recreation: 'leisure.playground,sport',
+  services: 'service.post.office,healthcare.pharmacy',
+  transport: 'public_transport',
 };
 
 function getCached<T>(key: string) {
@@ -127,21 +178,26 @@ export async function exploreLimaPlaces(
   category: ExploreCategory,
   userLocation?: Coordinates | null,
   signal?: AbortSignal,
+  refresh = false,
 ) {
-  const locationKey = userLocation
-    ? `${userLocation.latitude.toFixed(3)},${userLocation.longitude.toFixed(3)}`
+  const nearby = userLocation ? {
+    latitude: Number(userLocation.latitude.toFixed(3)),
+    longitude: Number(userLocation.longitude.toFixed(3)),
+  } : null;
+  const locationKey = nearby
+    ? `${nearby.latitude},${nearby.longitude}`
     : 'lima';
   const cacheKey = `explore:${category}:${locationKey}`;
   const cached = getCached<ExplorePlace[]>(cacheKey);
-  if (cached) return cached;
+  if (cached && !refresh) return cached;
 
   const parameters = new URLSearchParams({
     categories: EXPLORE_CATEGORIES[category],
     lang: 'es',
     limit: '20',
   });
-  if (userLocation) {
-    const proximity = `${userLocation.longitude},${userLocation.latitude}`;
+  if (nearby) {
+    const proximity = `${nearby.longitude},${nearby.latitude}`;
     parameters.set('filter', `circle:${proximity},12000`);
     parameters.set('bias', `proximity:${proximity}`);
   } else {
@@ -149,17 +205,21 @@ export async function exploreLimaPlaces(
     parameters.set('bias', `proximity:${LIMA_CENTER.longitude},${LIMA_CENTER.latitude}`);
   }
 
-  const response = await requestJson<PlacesFeatureCollection>('/places', parameters, signal, PLACES_API_BASE_URL);
+  const response = await requestPlaces(cacheKey, parameters, signal);
   const places = (response.features ?? []).flatMap((feature) => {
     const properties = feature.properties;
     if (!properties?.name?.trim()) return [];
     const place = toPlace(properties);
-    if (!place) return [];
+    if (!place || place.coordinates.longitude < LIMA_BOUNDS.west || place.coordinates.longitude > LIMA_BOUNDS.east
+      || place.coordinates.latitude < LIMA_BOUNDS.south || place.coordinates.latitude > LIMA_BOUNDS.north) return [];
     return [{
       ...place,
       label: properties.name.trim(),
+      detail: properties.formatted ?? place.detail,
       categories: properties.categories ?? [],
-      ...(userLocation && typeof properties.distance === 'number' ? { distanceMeters: properties.distance } : {}),
+      district: properties.district || properties.suburb,
+      ...(nearby && typeof properties.distance === 'number' && Number.isFinite(properties.distance) && properties.distance >= 0
+        ? { distanceMeters: properties.distance } : {}),
     } satisfies ExplorePlace];
   });
   setCached(cacheKey, places);
@@ -231,10 +291,12 @@ export async function calculateRoute(
   destination: Coordinates,
   mode: RouteMode,
   signal?: AbortSignal,
+  optimization: RouteOptimization = 'balanced',
 ) {
   const cacheKey = [
     'route',
     mode,
+    optimization,
     origin.latitude.toFixed(5),
     origin.longitude.toFixed(5),
     destination.latitude.toFixed(5),
@@ -248,22 +310,38 @@ export async function calculateRoute(
     mode,
     units: 'metric',
     lang: 'es',
+    details: 'instruction_details',
   });
+  if (optimization !== 'balanced') parameters.set('type', optimization);
   const response = await requestJson<RoutingResponse>('/routing', parameters, signal);
   const feature = response.features?.[0];
   const distance = feature?.properties?.distance;
   const duration = feature?.properties?.time;
   const geometry = feature?.geometry;
   if (
-    typeof distance !== 'number' ||
-    typeof duration !== 'number' ||
+    typeof distance !== 'number' || !Number.isFinite(distance) || distance <= 0 ||
+    typeof duration !== 'number' || !Number.isFinite(duration) || duration <= 0 ||
     !geometry ||
     !['LineString', 'MultiLineString'].includes(geometry.type)
   ) {
     throw new GeoapifyError('no_route', `Geoapify no encontró una ruta válida para ${mode === 'walk' ? 'caminar' : 'bicicleta'}.`);
   }
 
-  const route = { mode, distanceMeters: distance, durationSeconds: duration, geometry } satisfies RouteResult;
+  let atMeters = 0;
+  const maneuvers = (feature?.properties?.legs ?? []).flatMap((leg) => {
+    const steps = leg.steps ?? [];
+    return steps.flatMap((step) => {
+      const offset = atMeters;
+      if (typeof step.distance === 'number' && Number.isFinite(step.distance) && step.distance >= 0) atMeters += step.distance;
+      const text = step.instruction?.text;
+      return typeof text === 'string' && text.trim() && offset <= distance + 1
+        ? [{ atMeters: offset, text, street: step.name ?? step.instruction?.exitRoadName?.[0],
+          type: (step.instruction?.type ?? step.maneuver?.type)?.toLowerCase() }] : [];
+    });
+  });
+  const route: RouteResult = { mode, distanceMeters: distance, durationSeconds: duration, geometry };
+  if (optimization !== 'balanced') route.optimization = optimization;
+  if (maneuvers.length) route.maneuvers = maneuvers;
   setCached(cacheKey, route);
   return route;
 }

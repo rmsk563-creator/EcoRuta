@@ -1,7 +1,9 @@
 import { Bike, CalendarDays, ChevronDown, Clock3, Footprints, Route, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
+import { ActivityTrace } from '../components/map/ActivityTrace';
+import '../components/map/activitySummary.css';
 import type { CompletedTrip } from '../data/types';
 import type { MapNavigationState } from '../navigation/mapState';
 import { useEcoRutaData } from '../state/DataContext';
@@ -10,22 +12,27 @@ import { formatDateTime, formatDistance, formatDuration } from '../utils/format'
 type ModeFilter = 'all' | 'walk' | 'bicycle';
 type DateFilter = 'all' | '7' | '30' | '365';
 
+export function filterTrips(trips: CompletedTrip[], mode: ModeFilter, days: DateFilter, now = Date.now()) {
+  const cutoff = days === 'all' ? -Infinity : now - Number(days) * 86_400_000;
+  return trips.filter((trip) => {
+    const completed = Date.parse(trip.completedAt);
+    return (mode === 'all' || trip.mode === mode) && completed >= cutoff && (days === 'all' || completed <= now);
+  })
+    .sort((left, right) => Date.parse(right.completedAt) - Date.parse(left.completedAt));
+}
+
 export function HistoryPage() {
   const navigate = useNavigate();
-  const { trips, ready, error, clearError, deleteTrip } = useEcoRutaData();
+  const { trips, ready, error, clearError, deleteTrip, saveTrip } = useEcoRutaData();
   const [mode, setMode] = useState<ModeFilter>('all');
   const [days, setDays] = useState<DateFilter>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [editing, setEditing] = useState<{ id: string; name: string; notes: string } | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const visibleTrips = useMemo(() => {
-    const cutoff = days === 'all' ? null : Date.now() - Number(days) * 24 * 60 * 60 * 1000;
-    return trips.filter((trip) => (
-      (mode === 'all' || trip.mode === mode) &&
-      (cutoff === null || Date.parse(trip.completedAt) >= cutoff)
-    ));
-  }, [days, mode, trips]);
+  const visibleTrips = useMemo(() => filterTrips(trips, mode, days), [days, mode, trips]);
 
   const recalculate = (trip: CompletedTrip) => {
     const state: MapNavigationState = {
@@ -38,10 +45,25 @@ export function HistoryPage() {
   };
 
   const confirmDelete = async (id: string) => {
-    await deleteTrip(id);
-    setDeleting(null);
-    setMessage('Recorrido eliminado. Las estadísticas fueron actualizadas.');
+    setBusy(true);
+    try {
+      await deleteTrip(id);
+      setDeleting(null);
+      setMessage('Recorrido eliminado. Las estadísticas fueron actualizadas.');
+    } catch { setMessage('No se pudo eliminar el recorrido. Inténtalo de nuevo.'); }
+    finally { setBusy(false); }
   };
+
+  async function saveDetails(trip: CompletedTrip) {
+    if (!editing || editing.id !== trip.id) return;
+    setBusy(true);
+    try {
+      await saveTrip({ ...trip, name: editing.name.trim(), notes: editing.notes.trim() });
+      setEditing(null);
+      setMessage('Detalles del recorrido actualizados.');
+    } catch { setMessage('No se pudieron guardar los detalles.'); }
+    finally { setBusy(false); }
+  }
 
   return (
     <div className="page collection-page">
@@ -69,10 +91,11 @@ export function HistoryPage() {
                   <article className="collection-card history-card" key={trip.id}>
                     <span className="collection-card__icon"><ModeIcon aria-hidden="true" /></span>
                     <div className="collection-card__body">
-                      <span className="type-label">Recorrido realizado</span>
-                      <h2>{trip.origin.label} <span aria-hidden="true">→</span> {trip.destination.label}</h2>
+                      <span className="type-label">{trip.provider === 'gps' ? (trip.gps?.arrived ? 'Llegada confirmada' : 'Terminó antes de la llegada') : 'Registro anterior · estimado'}</span>
+                      <h2>{trip.name || `${trip.origin.label} → ${trip.destination.label}`}</h2>
                       <p>{formatDateTime(trip.completedAt)}</p>
                       <div className="trip-metrics"><span>{formatDistance(trip.distanceMeters)}</span><span>{formatDuration(trip.durationSeconds)}</span><span>{trip.mode === 'walk' ? 'Caminando' : 'Bicicleta'}</span></div>
+                      {trip.gps?.trace.some((line) => line.length > 1) && <ActivityTrace trace={trip.gps.trace} />}
                     </div>
                     <div className="collection-card__actions">
                       <button type="button" className="button button--primary button--small" onClick={() => recalculate(trip)}><Route aria-hidden="true" /> Calcular de nuevo</button>
@@ -80,10 +103,24 @@ export function HistoryPage() {
                       <button type="button" className="icon-button icon-button--danger" aria-label="Eliminar recorrido" onClick={() => setDeleting(trip.id)}><Trash2 aria-hidden="true" /></button>
                     </div>
                     {isExpanded && (
-                      <dl className="trip-details"><div><dt>Origen</dt><dd>{trip.origin.label}<small>{trip.origin.detail}</small></dd></div><div><dt>Destino</dt><dd>{trip.destination.label}<small>{trip.destination.detail}</small></dd></div><div><dt>Fuente del cálculo</dt><dd>Geoapify</dd></div><div><dt>Alternativa declarada</dt><dd>{trip.wouldReplaceCar ? 'Habría utilizado automóvil' : 'No se indicó automóvil'}</dd></div></dl>
+                      <div className="trip-details activity-summary__card">
+                        <p>{trip.origin.label} → {trip.destination.label} · Ruta planificada</p>
+                        <p>{trip.gps ? `Medición GPS · ${formatDuration(trip.gps.totalSeconds)} en total` : 'Distancia y duración estimadas por Geoapify'}</p>
+                        {trip.gps && <p>Sustitución de automóvil: {trip.gps.substitution === 'yes' ? 'Sí' : trip.gps.substitution === 'no' ? 'No' : 'No estoy seguro'}</p>}
+                        <Link className="button button--quiet" to={`/impact/studio?type=trip&item=${encodeURIComponent(trip.id)}`}>Crear tarjeta del recorrido</Link>
+                        {editing?.id === trip.id ? <form className="activity-summary__card" onSubmit={(event) => { event.preventDefault(); void saveDetails(trip); }}>
+                          <label>Nombre del recorrido<input maxLength={120} value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} /></label>
+                          <label>Notas personales<textarea maxLength={1000} value={editing.notes} onChange={(event) => setEditing({ ...editing, notes: event.target.value })} /></label>
+                          <button className="button button--primary" disabled={busy}>Guardar cambios</button>
+                          <button className="button button--quiet" type="button" disabled={busy} onClick={() => setEditing(null)}>Cancelar edición</button>
+                        </form> : <>
+                          {trip.notes && <p>{trip.notes}</p>}
+                          <button type="button" className="button button--quiet" disabled={busy} onClick={() => setEditing({ id: trip.id, name: trip.name ?? '', notes: trip.notes ?? '' })}>Editar nombre y notas</button>
+                        </>}
+                      </div>
                     )}
                     {deleting === trip.id && (
-                      <div className="card-confirm" role="group" aria-label="Confirmar eliminación del recorrido"><p>¿Eliminar este recorrido realizado?</p><div><button className="button button--quiet button--small" type="button" onClick={() => setDeleting(null)}>Cancelar</button><button className="button button--danger button--small" type="button" onClick={() => void confirmDelete(trip.id)}>Eliminar</button></div></div>
+                      <div className="card-confirm" role="group" aria-label="Confirmar eliminación del recorrido"><p>¿Eliminar este recorrido realizado?</p><div><button className="button button--quiet button--small" type="button" disabled={busy} onClick={() => setDeleting(null)}>Cancelar</button><button className="button button--danger button--small" type="button" disabled={busy} onClick={() => void confirmDelete(trip.id)}>Eliminar</button></div></div>
                     )}
                   </article>
                 );

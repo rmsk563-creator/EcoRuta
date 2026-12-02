@@ -18,8 +18,15 @@ function downloadOnWeb(contents: string, fileName: string) {
 }
 
 export async function exportEcoRutaData(data: EcoRutaDataExport, date = new Date()) {
+  await shareJson(data, exportFileName(date), 'Copia de datos de EcoRuta');
+}
+
+export async function exportPersonalAccountData(data: object, date = new Date()) {
+  await shareJson(data, `ecoruta-personal-${date.toISOString().slice(0, 10)}.json`, 'Datos personales de EcoRuta');
+}
+
+async function shareJson(data: object, fileName: string, title: string) {
   const contents = JSON.stringify(data, null, 2);
-  const fileName = exportFileName(date);
 
   if (!Capacitor.isNativePlatform()) {
     downloadOnWeb(contents, fileName);
@@ -38,8 +45,7 @@ export async function exportEcoRutaData(data: EcoRutaDataExport, date = new Date
 
   try {
     await Share.share({
-      title: 'Copia de datos de EcoRuta',
-      text: 'Favoritos e historial exportados desde EcoRuta.',
+      title,
       files: [file.uri],
       dialogTitle: 'Guardar o compartir copia JSON',
     });

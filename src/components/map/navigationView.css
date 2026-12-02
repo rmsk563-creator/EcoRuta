@@ -1,0 +1,251 @@
+.app-frame:has(.navigation-view) :is(.bottom-nav, .sidebar, .topbar) {
+  display: none;
+}
+
+.navigation-view {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  height: 100dvh;
+  isolation: isolate;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.navigation-view :is(.map-canvas-wrap, .map-canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.navigation-view .maplibregl-ctrl-top-right {
+  top: calc(36dvh + env(safe-area-inset-top, 0px));
+  right: env(safe-area-inset-right, 0px);
+}
+
+.navigation-view .maplibregl-ctrl-group {
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.navigation-view .maplibregl-ctrl-compass {
+  width: 44px;
+  height: 44px;
+  border-radius: inherit;
+  touch-action: manipulation;
+}
+
+:root[data-theme="dark"] .navigation-view .maplibregl-ctrl-compass .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+.navigation-view .map-marker--user {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--brand);
+  border-radius: 50%;
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+.navigation-view .map-marker--user > span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--brand);
+  border: 0;
+  box-shadow: none;
+}
+
+.navigation-view .map-marker--user.has-heading > span {
+  width: 19px;
+  height: 21px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 50% 77%, 0 100%);
+}
+
+.navigation-view__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  margin: 0 0 5px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: .6875rem;
+  line-height: 1.45;
+}
+
+.navigation-view__credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.navigation-view__lead,
+.navigation-view__bottom {
+  position: absolute;
+  inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.navigation-view__lead,
+.navigation-view__panel,
+.navigation-view__camera .button,
+.navigation-view__dialog,
+.navigation-preview {
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px #0002;
+}
+
+.navigation-view__lead {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  display: flex;
+  gap: 12px;
+  max-height: 35dvh;
+  overflow: auto;
+}
+
+.navigation-view__lead > svg {
+  flex: 0 0 28px;
+  margin-top: 6px;
+}
+
+.navigation-view__lead h1 {
+  font-size: clamp(1.05rem, 4.5vw, 1.5rem);
+  line-height: 1.2;
+  margin: 3px 0;
+}
+
+.navigation-view__lead p,
+.navigation-view__panel p,
+.navigation-preview p {
+  margin: 4px 0 8px;
+  font-size: .875rem;
+}
+
+.navigation-view__bottom {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-height: 53dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.navigation-view__camera,
+.navigation-view__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.navigation-view__camera {
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.navigation-view__panel dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.navigation-view__panel dt { font-size: .72rem; }
+.navigation-view__panel dd { margin: 2px 0; font-size: 1.2rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.navigation-view__panel dl > div:last-child dd { font-size: 1rem; font-weight: 650; }
+.navigation-view__panel dt, .navigation-view__panel > p { color: var(--text-muted); }
+.navigation-view__panel > p[role="alert"] { color: var(--danger); }
+.navigation-view__actions { margin-top: 10px; }
+.navigation-view .button, .navigation-preview .button { min-height: 44px; touch-action: manipulation; }
+.navigation-view__dialog { max-width: min(90vw, 26rem); }
+.navigation-view__dialog::backdrop { background: #0008; }
+.navigation-preview { margin: 12px 0; box-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-view__lead, .navigation-view__bottom { animation: eco-navigation-in 180ms ease-out; }
+}
+
+@keyframes eco-navigation-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.navigation-view__lead {
+  border-top: 3px solid var(--brand);
+  overflow-wrap: anywhere;
+}
+
+.navigation-view__lead > svg {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.navigation-view__lead small {
+  display: block;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.navigation-view__lead [role="status"]:empty { display: none; }
+.navigation-view__panel { border-radius: 18px; }
+.navigation-view__camera .button { padding-inline: 11px; }
+.navigation-view__camera .button[aria-pressed="true"] {
+  background: var(--brand-soft);
+  color: var(--text);
+  border-color: var(--brand);
+}
+.navigation-view__perspective { min-width: 44px; }
+.navigation-view__actions > .button { flex: 1 1 auto; }
+
+@media (min-width: 760px) and (orientation: landscape) {
+  .navigation-view__lead { margin-inline: 0 auto; max-width: 24rem; }
+  .navigation-view__bottom { margin-inline: auto 0; max-width: min(28rem, 55vw); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-view__lead { transition: border-color 160ms, background-color 160ms; }
+}
+
+.navigation-view__lead[data-arrived="true"] { background: var(--brand-soft); }
+.navigation-view__lead[data-status="paused"] { border-top-color: var(--text-muted); }
+
+@media (max-width: 360px) {
+  .navigation-view__bottom { max-height: 62dvh; }
+  .navigation-view__camera .button { min-width: 44px; }
+  .navigation-view__camera .navigation-view__route-label { display: none; }
+  .navigation-view__panel { padding: 10px 12px; }
+  .navigation-view__panel dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .navigation-view__bottom { max-height: 75dvh; }
+  .navigation-view .maplibregl-ctrl-top-right { top: calc(10px + env(safe-area-inset-top, 0px)); }
+}
+
+.navigation-view__connection {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--text);
+}

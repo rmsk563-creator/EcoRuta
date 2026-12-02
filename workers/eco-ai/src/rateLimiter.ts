@@ -64,12 +64,15 @@ export class UserRateLimiter {
   async fetch(request: Request): Promise<Response> {
     if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
     const input = await request.json<{ nowMs: number; perMinute: number; perDay: number }>();
-    const previous = await this.state.storage.get<CounterState>('counter');
-    const { state, result } = consumeRateLimit(previous, input.nowMs, {
-      perMinute: input.perMinute,
-      perDay: input.perDay,
+    const result = await this.state.storage.transaction(async transaction => {
+      const previous = await transaction.get<CounterState>('counter');
+      const next = consumeRateLimit(previous, input.nowMs, {
+        perMinute: input.perMinute,
+        perDay: input.perDay,
+      });
+      if (next.result.allowed) await transaction.put('counter', next.state);
+      return next.result;
     });
-    if (result.allowed) await this.state.storage.put('counter', state);
     return Response.json(result);
   }
 }
