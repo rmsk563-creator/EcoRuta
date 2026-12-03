@@ -80,3 +80,8 @@ Las tres mejoras evaluadas son búsqueda y filtros con tarjetas y cero coinciden
 - Play Console requiere una cuenta titular autorizada, verificación, AAB firmado, ficha, clasificación, acceso para revisión si procede, política de privacidad, Seguridad de los datos y validación de requisitos del binario. El alta cuesta US$25. Una nueva cuenta personal sujeta a prueba cerrada necesita 12 participantes durante 14 días antes de solicitar acceso a producción. Entregar APK directo, web y evidencia de pruebas al profesor si la tienda no está disponible para la fecha.
 
 [Alta de Play Console](https://support.google.com/googleplay/android-developer/answer/6112435) · [Pruebas para cuentas personales](https://support.google.com/googleplay/android-developer/answer/14151465) · [Ayuda de AppCreator24](https://community.appcreator24.com/home)
+
+
+## Aprobación física de iOS · Build 37
+
+El propietario confirmó **45/45 comprobaciones físicas aprobadas** en el iPhone 15 Pro Max con EcoRuta 2.0 (iOS 0.7.0, build 37): conservación de datos 5/5, arquitectura académica 10/10, búsqueda y filtros 5/5, quiz funcional 7/7, calculadora y movilidad 8/8, y funcionalidades anteriores 10/10. Cero fallidas y cero pendientes. Build 37 aprobada por el propietario para la entrega académica en iOS.

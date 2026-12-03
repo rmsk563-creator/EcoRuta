@@ -258,3 +258,8 @@ Mediciones de arranque y pantallas documentadas. Regresión y corrección de avi
 ## Cierre académico confirmado · 7 de diciembre
 
 Priorizar navegación Inicio → Explorar → Detalle → Acción → Resultado, búsqueda con filtros, quiz con retroalimentación y calculadora de movilidad. La instalación iOS de desarrollo y el APK de prueba permiten demostrar la entrega sin depender de revisiones de tiendas. Quedan por validar los dispositivos físicos y por autorizar la actualización de Pages y del contenedor AppCreator24. App Store, Mapillary, comunidad y sincronización comercial quedan para después.
+
+
+## Aprobación física de iOS · Build 37
+
+El propietario confirmó **45/45 comprobaciones físicas aprobadas** en el iPhone 15 Pro Max con EcoRuta 2.0 (iOS 0.7.0, build 37): conservación de datos 5/5, arquitectura académica 10/10, búsqueda y filtros 5/5, quiz funcional 7/7, calculadora y movilidad 8/8, y funcionalidades anteriores 10/10. Cero fallidas y cero pendientes. Build 37 aprobada por el propietario para la entrega académica en iOS.

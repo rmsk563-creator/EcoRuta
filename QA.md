@@ -1011,3 +1011,8 @@ Base iOS 34. 249 pruebas de aplicación y 28 del Worker. Android 16 emulado veri
 - Chrome sirvió el artefacto final bajo `/EcoRuta/`. A 320, 768 y 1440 px se verificaron los accesos a Inicio, Explorar y Ayuda, el envío incompleto del quiz, resultado 4/4, volver a empezarlo y ausencia de desbordamiento de página en el quiz. Este smoke bloqueó consultas externas.
 - CoreDevice verificó transporte `localNetwork`, actualización directa 36 → 37, Bundle ID `com.ecoruta.app`, versión 0.7.0 y lanzamiento. Se comprobó la firma previamente. El flujo físico y la conservación funcional de datos quedan a cargo del checklist.
 - Android API 36 en emulador verificó instalación y apertura del APK 1.0.0 código 3. En su WebView debug se verificaron Inicio, quiz incompleto, resultado 4/4, reinicio, cinco preguntas de Ayuda y Explorar. Firma debug, alineación ZIP y manifiesto verificados. AAB sin firma de distribución. Pendientes el Android físico, el APK de AppCreator24 y el smoke después de publicar Pages.
+
+
+## Aprobación física de iOS · Build 37
+
+El propietario confirmó **45/45 comprobaciones físicas aprobadas** en el iPhone 15 Pro Max con EcoRuta 2.0 (iOS 0.7.0, build 37): conservación de datos 5/5, arquitectura académica 10/10, búsqueda y filtros 5/5, quiz funcional 7/7, calculadora y movilidad 8/8, y funcionalidades anteriores 10/10. Cero fallidas y cero pendientes. Build 37 aprobada por el propietario para la entrega académica en iOS.

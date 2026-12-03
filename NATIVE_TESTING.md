@@ -448,3 +448,8 @@ CoreDevice confirmó instalación por Wi-Fi (localNetwork) sobre build 33, versi
 ## EcoRuta académica · iOS build 37 y Android código 3
 
 iOS 0.7.0 build 37 instalada y lanzada por CoreDevice sobre la build 36 con transporte `localNetwork`, sin desinstalación. Android Capacitor 1.0.0 código 3 compilado y abierto en el emulador API 36. El [checklist interactivo local](.artifacts/ecoruta-2.0/Checklist-academico-build37.html) distingue iPhone, Android nativo, web y AppCreator24. Permite guardar el progreso en el navegador y descargar los resultados. Marcar únicamente pruebas realmente ejecutadas.
+
+
+## Aprobación física de iOS · Build 37
+
+El propietario confirmó **45/45 comprobaciones físicas aprobadas** en el iPhone 15 Pro Max con EcoRuta 2.0 (iOS 0.7.0, build 37): conservación de datos 5/5, arquitectura académica 10/10, búsqueda y filtros 5/5, quiz funcional 7/7, calculadora y movilidad 8/8, y funcionalidades anteriores 10/10. Cero fallidas y cero pendientes. Build 37 aprobada por el propietario para la entrega académica en iOS.
