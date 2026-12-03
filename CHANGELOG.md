@@ -414,3 +414,11 @@ CoreDevice confirmó instalación por Wi-Fi (localNetwork) sobre build 33, versi
 - Calculadora ambiental local, foto de Parque Kennedy con atribución y retos semanales.
 - Ampliado el piloto ciclista a cinco zonas e incorporados puntos de reparación señalados por OSM.
 - Atrás en Android Capacitor utiliza el historial de la WebView. Firma de publicación en pausa.
+
+## Candidata académica EcoRuta 2.0
+
+- Accesos directos a Inicio, Explorar y Ayuda. Inicio enlaza con el recorrido académico, el quiz y la calculadora.
+- Quiz local de cuatro preguntas con validación, puntuación, explicación y repetición.
+- Comparación de duración, alcance de costos y CO₂ estimado, separada del historial de recorridos.
+- Integración de las correcciones web de DOT para WebGL, limpieza de GPS y resumen de impacto local.
+- iOS 0.7.0 build 37 y Android 1.0.0 código 3 para pruebas. Publicación web y actualización de AppCreator24 pendientes de autorización.

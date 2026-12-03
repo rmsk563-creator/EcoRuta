@@ -1,4 +1,4 @@
-import { CircleHelp, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AppNavigation } from './AppNavigation';
@@ -59,7 +59,6 @@ export function AppShell() {
         </div>
         <AppNavigation />
         <div className="sidebar__footer">
-          <NavLink to="/help">Ayuda</NavLink>
           <p>Privacidad local</p>
           <span>Tu actividad permanece en el dispositivo</span>
         </div>
@@ -69,7 +68,6 @@ export function AppShell() {
         <header className={`topbar${mapIsActive ? ' topbar--map' : ''}`}>
           <Brand />
           <div className="rubric-quick">
-          {!mapIsActive && <NavLink className="button button--quiet button--small" to="/help" aria-label="Ayuda"><CircleHelp aria-hidden="true" /></NavLink>}
           <NavLink className="profile-trigger" to="/profile" aria-label="Abrir perfil">
             <span aria-hidden="true">{user?.displayName?.trim().charAt(0).toLocaleUpperCase('es') || <UserRound />}</span>
           </NavLink>

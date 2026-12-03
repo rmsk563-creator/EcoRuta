@@ -4,6 +4,8 @@ import { AppShell } from './components/AppShell';
 import { AchievementsPage } from './components/AchievementViews';
 import { AccountWelcomePage, RecoverAccountPage, RegisterPage, SignInPage, VerifyEmailPage } from './pages/AccountPages';
 
+const HomePage = lazy(() => import('./pages/HomePage').then(({ HomePage }) => ({ default: HomePage })));
+const MobilityQuizPage = lazy(() => import('./pages/MobilityQuizPage'));
 const MobilityCalculatorPage = lazy(() => import('./pages/MobilityCalculatorPage').then((module) => ({ default: module.MobilityCalculatorPage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })));
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })));
@@ -32,6 +34,8 @@ export function App() {
             <MapPage />
           </Suspense>
         )} />
+        <Route path="home" element={<Suspense fallback={loading}><HomePage /></Suspense>} />
+        <Route path="quiz" element={<Suspense fallback={loading}><MobilityQuizPage /></Suspense>} />
         <Route path="map" element={<Navigate to="/" replace />} />
         <Route path="activity" element={<Suspense fallback={loading}><ActivityPage /></Suspense>} />
         <Route path="favorites" element={<Suspense fallback={loading}><FavoritesPage /></Suspense>} />

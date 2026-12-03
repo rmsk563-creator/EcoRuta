@@ -444,3 +444,7 @@ CoreDevice confirmó instalación por Wi-Fi (localNetwork) sobre build 33, versi
 - Buscar Parque Kennedy en Miraflores, comprobar foto y atribución. No confundir con homónimos.
 - Activar capas de ciclovías, estacionamiento y reparación. Verificar ficha y atribución en San Isidro y Surco. Comprobar que se ocultan al iniciar la navegación y regresan al planificador.
 - Revisar Impacto, retos de la semana, Estudio creativo y conservación de sesión/datos. Repetir modo oscuro, VoiceOver o TalkBack, texto ampliado y botón Atrás.
+
+## EcoRuta académica · iOS build 37 y Android código 3
+
+iOS 0.7.0 build 37 instalada y lanzada por CoreDevice sobre la build 36 con transporte `localNetwork`, sin desinstalación. Android Capacitor 1.0.0 código 3 compilado y abierto en el emulador API 36. El [checklist interactivo local](.artifacts/ecoruta-2.0/Checklist-academico-build37.html) distingue iPhone, Android nativo, web y AppCreator24. Permite guardar el progreso en el navegador y descargar los resultados. Marcar únicamente pruebas realmente ejecutadas.

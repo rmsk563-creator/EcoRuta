@@ -1,4 +1,5 @@
 import './rubric.css';
+import { CAR_CO2_KG_PER_KM, CAR_CO2_SOURCE_URL } from '../data/statistics';
 import { isDistinctRoute, routeChoiceKey } from '../navigation/routeAlternatives';
 import {
   AlertCircle,
@@ -52,6 +53,7 @@ export function MapPage() {
   const { preferences } = usePreferences();
   const { saveFavorite } = useEcoRutaData();
   const routerLocation = useRouterLocation();
+  const [compareCar, setCompareCar] = useState(false);
   const { frequent } = useSavedPlaces();
   const location = useDeviceLocation();
   const [origin, setOrigin] = useState<PlaceSelection | null>(null);
@@ -517,6 +519,17 @@ export function MapPage() {
                 <button type="button" className="button button--quiet button--small" disabled={saving} onClick={() => void persistFavorite('place')}><Heart aria-hidden="true" /> Guardar destino</button>
                 <button type="button" className="button button--quiet button--small" disabled={saving || !selectedRoute} onClick={() => void persistFavorite('route')}><Save aria-hidden="true" /> Guardar ruta</button>
               </div>
+              <label className="rubric-check">
+                <input type="checkbox" checked={compareCar} onChange={event => setCompareCar(event.target.checked)} />
+                Comparar con un viaje en automóvil
+              </label>
+              {compareCar && selectedRoute && (
+                <p className="route-disclaimer">
+                  CO₂ evitado estimado: {((selectedRoute.distanceMeters / 1000) * CAR_CO2_KG_PER_KM).toLocaleString('es-PE', { maximumFractionDigits: 2 })} kg para la ruta seleccionada,
+                  si sustituye un viaje en auto de igual distancia. <ExternalLinkAnchor href={CAR_CO2_SOURCE_URL}>Metodología</ExternalLinkAnchor>
+                </p>
+              )}
+              <p className="route-disclaimer">Tarifa de transporte: no aplica a estas rutas. Costo total: no disponible.</p>
               <p className="route-disclaimer">Estimaciones de Geoapify según su red disponible; las condiciones reales pueden variar.</p>
             </section>
           )}

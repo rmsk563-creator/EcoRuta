@@ -254,3 +254,7 @@ Web pública 1.0.0 verificada para mapas, GPS sintético, rutas y almacenamiento
 ### Candidata web local de Fase 15
 
 Mediciones de arranque y pantallas documentadas. Regresión y corrección de avisos tardíos y limpieza duplicada del observador web, con recorrido sintético validado de Bayóvar. El usuario confirmó una sesión iniciada y una respuesta de Eco IA en Safari público. El resumen semanal corregido y la navegación básica de la candidata pasaron en WKWebView aislado de macOS. Quedan pendientes Safari con la candidata, validación autenticada restante, rendimiento físico y aprobación de publicación. Véanse QA.md y PERFORMANCE.md.
+
+## Cierre académico confirmado · 7 de diciembre
+
+Priorizar navegación Inicio → Explorar → Detalle → Acción → Resultado, búsqueda con filtros, quiz con retroalimentación y calculadora de movilidad. La instalación iOS de desarrollo y el APK de prueba permiten demostrar la entrega sin depender de revisiones de tiendas. Quedan por validar los dispositivos físicos y por autorizar la actualización de Pages y del contenedor AppCreator24. App Store, Mapillary, comunidad y sincronización comercial quedan para después.

@@ -1,4 +1,4 @@
-import { Compass, LayoutGrid, Leaf, Map, MessageCircleMore, type LucideIcon } from 'lucide-react';
+import { CircleHelp, Compass, House, LayoutGrid, Leaf, Map, MessageCircleMore, type LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 interface NavigationItem {
@@ -9,11 +9,13 @@ interface NavigationItem {
 }
 
 const items: NavigationItem[] = [
+  { to: '/home', label: 'Inicio', icon: House },
   { to: '/', label: 'Mapa', icon: Map, end: true },
   { to: '/activity', label: 'Actividad', icon: LayoutGrid },
   { to: '/explore', label: 'Explorar', icon: Compass },
   { to: '/eco-ai', label: 'Eco IA', icon: MessageCircleMore },
   { to: '/impact', label: 'Impacto', icon: Leaf },
+  { to: '/help', label: 'Ayuda', icon: CircleHelp },
 ];
 
 export function AppNavigation({ mobile = false }: { mobile?: boolean }) {

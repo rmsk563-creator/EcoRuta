@@ -17,10 +17,10 @@ export function HomePage() {
             Busca lugares en Lima y compara recorridos reales para caminar o usar bicicleta, sin crear una cuenta.
           </p>
           <div className="hero-panel__actions">
-            <Link className="button button--primary" to="/">
-              Planificar una ruta <ArrowRight aria-hidden="true" />
+            <Link className="button button--primary" to="/explore">
+              Explorar destinos <ArrowRight aria-hidden="true" />
             </Link>
-            <Link className="button button--quiet" to="/about">Conocer el proyecto</Link>
+            <Link className="button button--quiet" to="/">Planificar ruta</Link>
           </div>
         </div>
 
@@ -35,6 +35,14 @@ export function HomePage() {
           </div>
           <span className="mode-orbit mode-orbit--walk"><Footprints />Caminar</span>
           <span className="mode-orbit mode-orbit--bike"><Bike />Bicicleta</span>
+        </div>
+      </section>
+
+      <section className="rubric-card" aria-labelledby="learn-title">
+        <h2 id="learn-title">Movilidad sostenible</h2>
+        <div className="rubric-quick">
+          <Link className="button button--quiet" to="/quiz">Quiz de movilidad</Link>
+          <Link className="button button--quiet" to="/impact/calculator">Calculadora ambiental</Link>
         </div>
       </section>
 

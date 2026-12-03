@@ -26,17 +26,19 @@ export function MobilityCalculatorPage() {
       </select></label>
       <Link to="/profile/settings">Cambiar mi preferencia habitual</Link>
       <label>Distancia en kilómetros<input inputMode="decimal" value={distance} maxLength={6}
-        aria-invalid={submitted && !estimate} onChange={event => { setDistance(event.target.value); setSubmitted(false); }} /></label>
+        aria-invalid={submitted && !estimate} aria-describedby={submitted && !estimate ? "mobility-distance-error" : undefined} onChange={event => { setDistance(event.target.value); setSubmitted(false); }} /></label>
       <label className="rubric-check"><input type="checkbox" checked={replacement} onChange={event => setReplacement(event.target.checked)} />
         Este viaje sustituiría un trayecto en automóvil</label>
-      {submitted && !estimate && <p role="alert">Introduce entre 0,01 y 200 km, con hasta dos decimales.</p>}
+      {submitted && !estimate && <p id="mobility-distance-error" role="alert">Introduce entre 0,01 y 200 km, con hasta dos decimales.</p>}
       <button className="button button--primary" type="submit">Calcular estimación</button>
     </form>
     {estimate && <section className="rubric-card" aria-live="polite">
       <h2>Comparación estimada</h2>
       <dl className="rubric-results">{([mode, mode === 'walk' ? 'bicycle' : 'walk'] as const).map(option =>
         <div key={option}><dt>{names[option]}</dt><dd>{estimate[option] < 1 ? '< 1' : Math.round(estimate[option])} min</dd>
-          <small>Supuesto: {format(estimatedSpeeds[option])} km/h</small></div>)}</dl>
+          <small>Supuesto: {format(estimatedSpeeds[option])} km/h</small>
+          <p>Tarifa de transporte: no aplica</p>
+          <p>Costo total: no disponible</p></div>)}</dl>
       <p>{estimate.co2Kg === null ? 'CO₂ evitado sin estimación: no se confirmó sustitución de automóvil.'
         : `CO₂ evitado estimado: ${format(estimate.co2Kg)} kg en cualquiera de las dos modalidades.`}</p>
       <p><a href={CAR_CO2_SOURCE_URL} target="_blank" rel="noreferrer">Metodología ambiental</a> · {format(CAR_CO2_KG_PER_KM)} kg CO₂ por km de automóvil.</p>
