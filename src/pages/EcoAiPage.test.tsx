@@ -227,15 +227,19 @@ it('discards an action without contacting the provider', async () => {
   expect(searchLimaPlaces).not.toHaveBeenCalled();
 });
 
-it('answers the precise diagnostic request through the local activity card without a Worker call', async () => {
+it.each([
+  ['Muestra mi distancia recorrida esta semana utilizando mis estadísticas personales.', true],
+  ['¿Cuál es mi impacto de esta semana?', false],
+] as const)('answers %s privately regardless of remote action support', async (message, actionsEnabled) => {
   const user = userEvent.setup();
   const fetcher = vi.fn();
   vi.stubGlobal('fetch', fetcher);
   const auth = authService();
-  renderEcoAi(auth, true);
+  renderEcoAi(auth, actionsEnabled);
   const composer = () => screen.getByRole('textbox', {name:/mensaje para eco ia/i});
   await waitFor(() => expect(composer()).toBeEnabled());
-  await user.type(composer(),'Muestra mi distancia recorrida esta semana utilizando mis estadísticas personales.');
+  expect(screen.getByText(/Temporal/)).toBeInTheDocument();
+  await user.type(composer(), message);
   await user.click(screen.getByRole('button',{name:/enviar mensaje/i}));
   expect(await screen.findByRole('heading',{name:'Actividad registrada'})).toBeInTheDocument();
   expect(screen.getByText(/Esta semana · Datos del dispositivo/)).toBeInTheDocument();

@@ -6,6 +6,7 @@ const diagnostic = 'Muestra mi distancia recorrida esta semana utilizando mis es
 
 it.each([
   [diagnostic, 'week'],
+  ['¿Cuál es mi impacto de esta semana?', 'week'],
   ['¿Cuántos kilómetros he caminado esta semana?', 'week'],
   ['Muestra mi actividad mensual', 'month'],
   ['Consulta mis estadísticas personales de este año', 'year'],
@@ -18,6 +19,8 @@ it.each([
   'Muestra la pantalla de mis estadísticas de este mes',
   'Exporta en PDF mi actividad mensual',
   'Busca parques esta semana',
+  '¿Qué impacto tiene caminar esta semana?',
+  '¿Cómo calcula EcoRuta el impacto semanal?',
   'Muestra mi actividad de la semana pasada',
   'Compara mi actividad de la semana y el mes',
   'Prepara una meta semanal de 12 kilómetros',

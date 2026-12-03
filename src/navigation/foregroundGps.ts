@@ -30,9 +30,13 @@ export async function watchForegroundGps(
     onFix({ latitude, longitude, accuracy, heading: heading ?? undefined,
       speed: speed ?? undefined, timestamp: position.timestamp });
   });
-  return async () => {
-    if (stopped) return;
-    await Geolocation.clearWatch({ id });
+  let cleanup: Promise<void> | undefined;
+  return () => {
     stopped = true;
+    cleanup ??= Geolocation.clearWatch({ id }).catch((error: unknown) => {
+      cleanup = undefined;
+      throw error;
+    });
+    return cleanup;
   };
 }

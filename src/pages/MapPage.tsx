@@ -330,7 +330,7 @@ export function MapPage() {
     <div className={`page map-page map-page--sheet-${sheetState}`}>
       <div className="route-planner">
         <section className="map-panel" aria-label="Selección sobre el mapa">
-          <MapErrorBoundary>
+          <MapErrorBoundary canPlanWithoutMap>
             <Suspense fallback={<div className="map-loading" role="status"><LoaderCircle className="spin" aria-hidden="true" /> Cargando mapa de Lima…</div>}>
               <MapCanvas
                 theme={isDark ? 'dark' : 'light'}

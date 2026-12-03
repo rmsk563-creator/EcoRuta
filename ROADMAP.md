@@ -246,3 +246,11 @@ Catálogo local de transporte de Lima y Callao con mapa agrupado, filtros, ficha
 ## EcoRuta 2.0 · Entrega Diseño de Interfaces UTP
 
 Inicio → Explorar → Detalle → Acción, Ayuda, borrador de reportes, calculadora ambiental, foto con licencia y retos semanales. 14B amplía cobertura ciclista con extracto ODbL y reparación de bicicletas. 14D añade retos desde recorridos GPS guardados y reutiliza Estudio creativo. Mapillary queda en evaluación para 14C. WhatsApp queda desactivado hasta contar con un número oficial. [Alcance y pruebas](ECORUTA_2.0.md)
+
+## Estado de entrega · 2 de diciembre
+
+Web pública 1.0.0 verificada para mapas, GPS sintético, rutas y almacenamiento local. La validación del contenedor AppCreator24 y de Eco IA autenticada queda en el checklist físico. 14B disponible con el extracto ODbL ampliado; 14C es evaluación; 14D dispone de retos y reportes locales, con comunidad y WhatsApp pendientes. Fase 15 iniciada al excluir del build local el módulo del emulador de sincronización.
+
+### Candidata web local de Fase 15
+
+Mediciones de arranque y pantallas documentadas. Regresión y corrección de avisos tardíos y limpieza duplicada del observador web, con recorrido sintético validado de Bayóvar. El usuario confirmó una sesión iniciada y una respuesta de Eco IA en Safari público. El resumen semanal corregido y la navegación básica de la candidata pasaron en WKWebView aislado de macOS. Quedan pendientes Safari con la candidata, validación autenticada restante, rendimiento físico y aprobación de publicación. Véanse QA.md y PERFORMANCE.md.

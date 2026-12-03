@@ -83,6 +83,11 @@ it('routes current personal activity deterministically without inference but kee
   expect(await response.json()).toMatchObject({answer:{action:{kind:'impact',period:'week'}}});
   expect(run).not.toHaveBeenCalled();
 
+  const weeklyImpact = await post('v3', {message:'¿Cuál es mi impacto de esta semana?'});
+  expect(weeklyImpact.status).toBe(200);
+  expect(await weeklyImpact.json()).toMatchObject({answer:{action:{kind:'impact',period:'week'}}});
+  expect(run).not.toHaveBeenCalled();
+
   const screen = await post('v3', {message:'Abre el informe mensual de mi actividad'});
   expect(await screen.json()).toMatchObject({answer:{action:{kind:'screen',screen:'report'}}});
   expect(run).toHaveBeenCalledTimes(1);

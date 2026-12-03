@@ -86,3 +86,26 @@ Cierre de 12E autorizado con estas limitaciones. Trasladados a la Fase 15: energ
 ### NAV-C · build 28
 
 Configurado filtro de distancia según modalidad y Modo de bajo consumo, registro nativo local, suspensión de actividad visual oculta y desactivación de audio entre avisos. La instalación física se verificó. La primera apertura remota quedó pendiente porque iOS rechazó la solicitud con el dispositivo bloqueado. Todavía no hay una medición instrumentada de la build 28. La prueba comparativa de CPU, memoria, energía y liberación de Core Location requiere el iPhone desbloqueado y una sesión activa de prueba con momentos identificables.
+
+## Fase 15 · Inicio
+
+El artefacto publicado incluía un chunk Firestore del emulador de aproximadamente 362 KiB sin usarlo en producción. Se añadieron condiciones de compilación en la integración de autenticación. En el nuevo build local, ambas variantes excluyen `emulatorRemote` y la carpeta Pages baja aproximadamente de 4,8 a 4,5 MiB en disco. Es tamaño de artefacto, no transferencia inicial ni latencia. Pasaron 255 pruebas de aplicación (incluidos emuladores Firebase) y 28 del Worker. El cambio queda local.
+Las mediciones físicas de energía, memoria WebKit, fluidez y GPS se mantienen pendientes de instrumentos. Revisar más adelante los chunks de MapLibre y PDF por separado sin cargarlos adelantosamente.
+
+### Candidata web · Medición reproducible en Chrome local
+
+Referencia `24d5026`, Chrome headless con aceleración gráfica por software, loopback, caché desactivada, estilo cartográfico sintético y solicitudes remotas interceptadas. Se midieron cinco secuencias por ancho. Tiempo de mapa desde navegación hasta montaje del canvas y control GPS. Se registró aparte el final del splash. Las demás pantallas se midieron desde el cambio de hash hasta la señal DOM correspondiente. La consulta DOM empleó intervalos de 55 ms. Son latencias locales, sin medir teselas remotas, Safari ni rendimiento físico.
+
+| Señal | Mediana 390 px | Mediana 1440 px |
+| --- | ---: | ---: |
+| Canvas y control GPS | 406 ms | 416 ms |
+| Final de splash | 1.888 ms | 1.902 ms |
+| Explorar | 72 ms | 70 ms |
+| Ayuda | 61 ms | 62 ms |
+| Calculadora | 61 ms | 60 ms |
+| Favoritos | 60 ms | 61 ms |
+| Eco IA como invitado | 61 ms | 61 ms |
+
+En las diez cargas se solicitaron 38 archivos JavaScript que sumaron 2.155.785 bytes sin comprimir de archivos únicos. Se observaron desde el destino CDP de la página, incluida la descarga del worker del mapa. Ninguna carga solicitó los chunks de PDF, html2canvas o ReportsPage. No hubo base para alterar el punto de carga de esos módulos. El cierre del observador GPS se verificó en Chrome usando posiciones sintéticas y permisos de navegador aislado. No mide consumo de batería ni confirma el GPS físico.
+
+Tamaño lógico final, sumando tamaños de archivo: 4.338.678 bytes para el build general y 4.340.534 para Pages, 109 archivos en cada uno.

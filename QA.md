@@ -977,3 +977,30 @@ CoreDevice confirmó instalación por Wi-Fi (localNetwork) sobre build 33, versi
 ## Candidato de entrega EcoRuta 1.0.0
 
 Base iOS 34. 249 pruebas de aplicación y 28 del Worker. Android 16 emulado verificó arranque, GPS con posición sintética, Geoapify, catálogo de transporte y persistencia SQLite de un favorito. Chrome local verificó mapa, rutas y vistas responsive de la build de Pages. AAB sin firma de distribución. Pendientes de autorización el push, Pages y firma de carga. La sesión autenticada de Eco IA en Android y la versión web pública quedan por comprobar. Véase [informe de entrega](RELEASE_1.0.md).
+
+## Revisión de la web pública · 2 de diciembre de 2026
+
+- Pages sirvió el marcador de versión con el SHA fuente 8f509fb. En Chrome aislado de 390 px, se verificaron MapLibre, marcador GPS con ubicación sintética, búsqueda Parque Kennedy (Miraflores), comparación a pie y en bicicleta con Geoapify HTTP 200 y persistencia de un favorito después de recargar. La calculadora funcionó con red desactivada tras cargar la pantalla. La política, la foto licenciada y los datos de reparación devolvieron 200.
+- Se comprobó el formulario Firebase y el estado de invitado de Eco IA. El usuario confirmó después una sesión iniciada y una respuesta de Eco IA en Safari macOS. Quedan pendientes la recuperación de sesión y la validación integral de Safari. El GPS físico y la WebView de AppCreator24 también quedan pendientes.
+- 255 pruebas de aplicación con emuladores Firebase y 28 de Eco IA aprobadas en la revisión local. El APK 1.0.0 código 2 conserva los dos escenarios Android ya ejecutados. La build 36 iOS ya se instaló y se abrió por Wi-Fi.
+
+## Candidata web 15A–15E · QA local
+
+- 258 pruebas en la suite raíz con Firebase Emulator Suite, más una ejecución separada del Worker con 28 aprobadas. Las suites tienen cobertura solapada. Pasaron TypeScript, Vite y build Pages bajo /EcoRuta/.
+- Desde Explorar → Transporte, Chrome abrió Bayóvar, su ficha y el planificador a pie. Reconoció una respuesta de ruta sintética interceptada y recorrió inicio, pausa, reanudación y finalización. Se abrieron 3 observadores, se liberaron los 3 y quedó 0 activo. La regresión adicional reproduce un aviso tardío y llamadas duplicadas al detener un observador antes de que se resuelva su liberación.
+- En Chrome se verificaron a 390 y 1440 px mapa, pantallas de Explorar, Ayuda, calculadora, Favoritos y Eco IA como invitado. En móvil se comprobó permiso GPS denegado, aviso sin WebGL 2, Escape para cerrar la ficha, foco de entrada, zoom 2× y cálculo sin red tras cargar la vista.
+- Los dos artefactos excluyen el módulo del emulador, identificadores del piloto y el marcador sintético. La inspección por nombres y patrones habituales no detectó archivos de entorno, llaves privadas ni cuentas de servicio. Los avisos públicos de persistencia local, copia de reportes, autenticación y uso voluntario de contexto concuerdan con el código revisado.
+- Safari WebDriver requiere habilitar automatización remota y ese ajuste se conservó. Falta ejecutar el checklist físico, probar el resumen semanal corregido en Safari y aprobar publicación. Fase 15A sigue abierta.
+
+### Eco IA · Impacto semanal en Safari
+
+- En GitHub Pages, el usuario confirmó sesión iniciada, estado «Disponible · Temporal» y una respuesta a «¿Cuál es mi impacto de esta semana?». Vio orientación genérica y no vio la tarjeta semanal. Se desconoce el endpoint y el estado HTTP de esa interacción.
+- La versión fuente publicada y la candidata anterior reconocían la frase, pero solo consultaban el resumen local si la bandera de acciones remotas estaba activa. El modo Temporal controla la persistencia del chat y no determina ese ruteo. El cliente corregido muestra «Actividad registrada · Esta semana» con datos del dispositivo, incluso con la bandera desactivada. El flujo evita pedir un token o llamar al Worker y excluye esos turnos del contexto remoto. Conserva las acciones remotas bajo su bandera.
+- El caso exacto pasa por el compositor en una sesión verificada de prueba en modo Temporal. El Worker v3 devuelve la acción semanal sin invocar al modelo en la prueba local. Las consultas genéricas, los períodos ambiguos y la apertura explícita de pantallas conservan su tratamiento. Pasaron 32 pruebas dirigidas, 262 en la suite raíz con emuladores y 28 del Worker por separado, con cobertura solapada. Pasaron TypeScript y ambos builds.
+- Pendiente en Safari con la candidata: enviar la frase, comprobar la tarjeta semanal y confirmar que no hay solicitud a Eco IA. Si el navegador carece de actividad, comprobar el estado vacío. Los recorridos del iPhone no se presuponen disponibles en Safari.
+
+### Candidata web 2.0 · Smoke final local
+
+- Candidata de código `618567b`. Se regeneraron los dos artefactos Vite y las referencias de entrada de Pages resolvieron bajo `/EcoRuta/`. No se detectaron archivos de entorno, firmas de llaves privadas o un chunk del emulador ni el proyecto sintético de Firebase en los artefactos. El export de precaución de autenticación mantiene el nombre del emulador, pero no incorpora su implementación.
+- WKWebView con almacenamiento no persistente en macOS verificó, desde una vista separada con Auth sintético, el texto exacto de impacto semanal en Temporal, 0 recorridos y cero solicitudes al asistente. En el artefacto final en loopback verificó la apertura de Explorar desde la navegación y la ruta de Eco IA. Se bloquearon solicitudes externas en ese smoke.
+- Chrome aislado ya verificó 0 recorridos y 1 recorrido sintético de 1,2 km en dos contextos separados. No aparecieron regresiones que requirieran cambios de aplicación ni duplicar la cobertura existente. Safari con la candidata, GPS físico, batería y WebView Android siguen pendientes. Véase [checklist de salida y reversión](ECORUTA_2.0.md).

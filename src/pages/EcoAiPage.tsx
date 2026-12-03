@@ -161,9 +161,13 @@ function Conversation({ apiUrl, actionsEnabled }: { apiUrl: string; actionsEnabl
     }
     setConfirm(undefined);
   }
+  function resolveLocalAction(text: string) {
+    return resolveLocalImpact(text) ?? (actionsEnabled ? resolveLocalCommand(text) : undefined);
+  }
+
   async function send(message:string, previous?:{text:string;context?:ContextTurn[]}) {
     const text=message.trim();
-    const localAction = actionsEnabled ? resolveLocalImpact(text) ?? resolveLocalCommand(text) : undefined;
+    const localAction = resolveLocalAction(text);
     if (!(localAction ? canDraft : canChat) || !text || request.current || voice.state) return;
     const id=thread.id;
     if (localAction) {
@@ -318,7 +322,7 @@ function Conversation({ apiUrl, actionsEnabled }: { apiUrl: string; actionsEnabl
           disabled={!canDraft} value={input} onChange={event=>setInput(event.target.value.slice(0,800))} onKeyDown={composerKey} rows={1}/>
         {voice.canDictate && <button className="eco-mic" type="button" aria-label="Dictar mensaje" aria-pressed={Boolean(voice.state)} disabled={!canDraft || sending || Boolean(voice.state)} onClick={() => void voice.start()}><Mic aria-hidden="true"/></button>}
         {sending?<button type="button" aria-label="Detener recepción" onClick={()=>{stop();setNotice('Recepción detenida. No se guardó una respuesta parcial.');}}><Square aria-hidden="true"/></button>:
-          <button type="submit" disabled={!(canChat || (canDraft && actionsEnabled && (resolveLocalImpact(input) || resolveLocalCommand(input))))||!input.trim()||Boolean(voice.state)} aria-label="Enviar mensaje"><Send aria-hidden="true"/></button>}
+          <button type="submit" disabled={!(canChat || (canDraft && resolveLocalAction(input)))||!input.trim()||Boolean(voice.state)} aria-label="Enviar mensaje"><Send aria-hidden="true"/></button>}
       </form>
       </div>
     </section>

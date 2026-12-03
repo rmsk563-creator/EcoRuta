@@ -59,7 +59,7 @@ export async function loadFirebaseAuthService(): Promise<AuthService> {
 }
 
 export async function openSyncEmulatorRemote(uid: string): Promise<SyncRemote> {
-  if (!syncEmulatorEnabled) throw new Error('La nube permanece desactivada.');
+  if (!import.meta.env.DEV || !syncEmulatorEnabled) throw new Error('La nube permanece desactivada.');
   return (await import('../sync/emulatorRemote')).demoSyncRemote(getFirebaseAuth(), uid);
 }
 
@@ -89,7 +89,7 @@ export function createFirebaseAuthService(auth: Auth): AuthService {
             if (email.toLowerCase() === user.email.toLowerCase()) throw { code: 'auth/email-unchanged' };
             await verifyBeforeUpdateEmail(user, email);
           } else {
-            if (syncEmulatorEnabled && auth.app.options.projectId === demoProject && user.emailVerified) {
+            if (import.meta.env.DEV && syncEmulatorEnabled && auth.app.options.projectId === demoProject && user.emailVerified) {
               const remote = (await import('../sync/emulatorRemote')).demoSyncRemote(auth, uid);
               await purgeSync(uid, remote, () => auth.currentUser?.uid === uid, true);
               requireAccount(uid);

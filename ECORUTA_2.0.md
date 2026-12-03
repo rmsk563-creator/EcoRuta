@@ -27,21 +27,21 @@ Inspección de solo lectura en el panel de la cuenta, 2 de diciembre. La app «E
 
 ## Publicación y tecnologías
 
-Pages todavía entrega el HTML anterior con script.js. El build preparado para /EcoRuta/ sirve la aplicación en el entorno local. Firebase aún no autoriza el dominio público. Los controles previos a publicar siguen siendo autorizar ese dominio, restringir una clave Geoapify específica, verificar la sesión y los servicios con ese origen y obtener aprobación para push y Pages. La ficha, firma y permisos del firmante Android se confirman con Brian. El AAB sin firma no se puede subir como versión final. Las indicaciones de Google Play y seguridad de datos siguen en [RELEASE_1.0.md](RELEASE_1.0.md).
+GitHub Pages ya sirve EcoRuta 1.0.0 desde la rama de artefactos `gh-pages` y el enlace original. Fuente publicada: `8f509fbd7e2337fee5971dc8497b51489a8d3561`. Artefacto: `315c87c6388a0f8903feb496fb0680b8834f59ad`. `main` conserva `144c079`. Firebase reconoce el dominio y Geoapify aplica la restricción probada. Play y la firma definitiva de Capacitor quedan en pausa.
 
 No se desplegaron Workers ni se cambió el plan Spark. No se activó sincronización. Eco IA conserva sus versiones y funciones previas. En Android Capacitor, el pronóstico remoto sigue deshabilitado porque el origen nativo no está admitido. En web y AppCreator24, la disponibilidad depende del origen público y de la WebView.
 
-## Siguiente alcance
+## Estado de las fases 14B–14D
 
-- 14B: ampliar el piloto ODbL de ciclovías y estacionamientos, validar zonas y reutilizar Ciclismo en Explorar para servicios. No duplicar la capa existente.
-- 14D: los logros ya se comparten desde el Estudio creativo. Los retos nuevos pueden usar métricas locales de recorridos guardados. Los reportes deben conservarse como acción voluntaria y quedar separados de una futura comunidad.
+- 14B: la cobertura parcial de infraestructura y reparación ciclista v2 está implementada. Queda pendiente su validación física y ampliar cobertura con fuentes verificadas.
+- 14D: retos personales, Estudio creativo y borrador local de reportes implementados. La comunidad y el envío por WhatsApp siguen pendientes.
 - 14C: Mapillary publica imágenes CC BY-SA y API. Verificar cobertura real en Lima, vigencia, atribución de autor y enlace, términos comerciales y token antes de integrar. La aplicación debería mostrar solo imágenes por lugar con cobertura demostrada y alternativa sin foto. No se solicitó token ni se activó un servicio. [Licencia](https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data) · [API](https://help.mapillary.com/hc/en-us/articles/360010234680-Accessing-imagery-and-data-through-the-Mapillary-API)
 
 ## Configurar la clave web sin tocar iOS
 
 En el directorio del proyecto, crear `.env.github-pages.local` con `VITE_GEOAPIFY_API_KEY=` seguido por la clave web. El archivo está ignorado por Git y Vite solo lo lee en modo `github-pages`. Conservar `.env.local` para los builds nativos. Para el workflow, añadir el valor como secreto de repositorio `GEOAPIFY_WEB_API_KEY` en GitHub → Settings → Secrets and variables → Actions. Evitar pegarlo en el chat o en archivos versionados. Las claves de cliente se incluyen en el JavaScript público; la protección es la restricción de origen en Geoapify. Verificar respuesta permitida con origen Pages y rechazo con un origen de prueba ajeno antes de publicar. La autorización de push y de Pages es condicional a estas pruebas, a añadir el dominio Firebase y a revisar el artefacto.
 
-La publicación web se retoma cuando estén disponibles esas configuraciones. Tras recibirlas, estimar 30–60 min para comprobar origen, build, publicación y recorrido web, sujeto al estado de GitHub Pages. Mantener `main` y el URL original. La publicación de Play y la firma definitiva de Capacitor quedan en pausa.
+Este despliegue se compiló localmente con el archivo ignorado y se publicó en la rama de artefactos. Para revertir una futura publicación, conservar la fuente actual de Pages y republicar el último artefacto web validado en la rama de artefactos mediante un commit ordinario. Confirmar su SHA fuente, URL y disponibilidad. No cambiar la fuente a `main`.
 
 ## Mejoras adicionales locales
 
@@ -50,3 +50,17 @@ La publicación web se retoma cuando estén disponibles esas configuraciones. Tr
 - Android Capacitor devuelve al usuario a la pantalla anterior mediante el historial de la WebView. Un enlace profundo sin historial vuelve al Mapa, y un diálogo abierto se cierra antes de navegar. Probar el comportamiento por separado en AppCreator24, que usa su propio contenedor.
 - Infraestructura ciclista v2 añade sectores de San Isidro y Surco. El nuevo extracto incluye 815 segmentos cartográficos, 97 cicloparqueaderos y 30 puntos de reparación documentados por OSM. Las zonas son rectángulos de cobertura parcial, y «reparación» incluye talleres y autoservicio según etiqueta. Las capas se activan bajo demanda y se ocultan durante navegación activa. Cero consultas a Geoapify por cargar o filtrar dichas capas. [Procedencia, ODbL y archivos](public/infrastructure/lima-pilot-v2/NOTICE.md)
 - Firebase aceptó el dominio autorizado. La clave web separada devolvió 200 en Pages y 401 desde un origen ajeno para geocodificación y estilo. La consulta de una ruta peatonal de control devolvió HTTP 200. Eco IA aceptó el preflight y el servicio meteorológico respondió 200 con el origen autorizado.
+
+## Checklist de salida de la candidata local
+
+1. **Safari macOS.** En ventana privada, abrir la vista sintética y enviar «¿Cuál es mi impacto de esta semana?». Esperar «Esta semana · Datos del dispositivo» y 0 recorridos. En el entorno autorizado, revisar la navegación al planificador desde Bayóvar, el zoom, el foco y el retroceso.
+2. **iPhone disponible.** En la build instalada, comprobar GPS durante un desplazamiento seguro, pausa, reanudación y fin. Registrar batería, CPU y memoria con el protocolo de rendimiento. Los resultados de Chrome o WKWebView no cuentan como medición física.
+3. **Android físico necesario.** Con el APK de prueba autorizado, comprobar GPS concedido y denegado, WebGL, reposo y regreso, retroceso y persistencia. El contenedor AppCreator24 requiere su propio APK para verificar el comportamiento. El APK de Capacitor no demuestra compatibilidad con ese contenedor.
+4. **Autenticación.** Una sesión iniciada y una respuesta pública en Safari ya fueron confirmadas por el usuario. Quedan por comprobar restauración y resumen corregido en el entorno autorizado. La candidata local usa un emulador con datos sintéticos.
+5. **Autorización antes de publicar.** Confirmar el SHA candidato y el artefacto actualmente servido, conservar una copia del artefacto de reversión y comprobar la configuración del origen público ya autorizado. Compilar con `npm run build:pages` y la configuración web restringida. Verificar que los enlaces y recursos resuelvan bajo `/EcoRuta/`, que el artefacto excluya secretos y emuladores y que pasen el smoke y las comprobaciones de los servicios para el origen autorizado.
+
+### Comprobación local y reversión
+
+Desde el worktree, compilar con `npm run build` y `npm run build:pages`. Ejecutar `python3 .artifacts/web-qa/final_pages_server.py` para servir solo `dist-pages` en loopback bajo `/EcoRuta/`. Para repetir WebKit, iniciar también la vista sintética de `.artifacts/safari-impact-618567b` según su README y ejecutar `swift .artifacts/web-qa/WebKitSmoke.swift`. Este ensayo usa una vista WKWebView de macOS con almacenamiento no persistente. No usa un perfil de Safari.
+
+Disparadores de reversión tras una publicación autorizada: fallo persistente de carga en la URL original, configuración o autenticación inválida para Pages, falta de una función crítica aprobada o exposición de información. Conservar y republicar el artefacto anterior por un commit ordinario en la rama que Pages ya sirve. La última referencia registrada del artefacto público es `315c87c6`, asociada a `8f509fb`. Verificar de nuevo la referencia y la copia antes de realizar cambios. Tras revertir, comprobar URL, marcador SHA, navegación, recursos y disponibilidad. Una exposición confirmada requiere además retirar o rotar la credencial afectada con autorización. Nunca distribuir los artefactos sintéticos de QA.
