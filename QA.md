@@ -1016,3 +1016,11 @@ Base iOS 34. 249 pruebas de aplicación y 28 del Worker. Android 16 emulado veri
 ## Aprobación física de iOS · Build 37
 
 El propietario confirmó **45/45 comprobaciones físicas aprobadas** en el iPhone 15 Pro Max con EcoRuta 2.0 (iOS 0.7.0, build 37): conservación de datos 5/5, arquitectura académica 10/10, búsqueda y filtros 5/5, quiz funcional 7/7, calculadora y movilidad 8/8, y funcionalidades anteriores 10/10. Cero fallidas y cero pendientes. Build 37 aprobada por el propietario para la entrega académica en iOS.
+
+## Publicación académica web · EcoRuta 2.0
+
+GitHub Pages confirmó el código `47130598261dea8f865e4348bdb2e947aba85585` y el artefacto se publicó en `gh-pages` como `0ef1a68809461300a013bc7f6d1179daeb53c0d5`. Artefacto previo para reversión: `315c87c6388a0f8903feb496fb0680b8834f59ad`. `main` conservó `144c079`.
+
+Chrome aislado verificó navegación, quiz con validación y 4/4, calculadora, Ayuda, búsqueda, ficha, transferencia al planificador, MapLibre con WebGL 2 y dos rutas de Geoapify HTTP 200. Usó ubicación sintética. Las consultas de verificación también confirmaron Places HTTP 200, rechazo de origen ajeno HTTP 401, dominio autorizado en Firebase, Eco IA salud 200, preflight 204 y rechazo sin sesión 401, clima Barranco 200 y privacidad 200. No se ejecutó una nueva inferencia autenticada ni un recorrido físico desde el navegador. Se guardaron siete capturas de la web real fuera del repositorio.
+
+El APK Capacitor 1.0.0 código 3 está disponible para prueba física. El APK AppCreator24 `ecoruta.ankt` queda pendiente de generación y descarga en el panel autenticado. Los dos checklists físicos se entregan por separado.

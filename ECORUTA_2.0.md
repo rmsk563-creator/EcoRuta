@@ -85,3 +85,7 @@ Las tres mejoras evaluadas son búsqueda y filtros con tarjetas y cero coinciden
 ## Aprobación física de iOS · Build 37
 
 El propietario confirmó **45/45 comprobaciones físicas aprobadas** en el iPhone 15 Pro Max con EcoRuta 2.0 (iOS 0.7.0, build 37): conservación de datos 5/5, arquitectura académica 10/10, búsqueda y filtros 5/5, quiz funcional 7/7, calculadora y movilidad 8/8, y funcionalidades anteriores 10/10. Cero fallidas y cero pendientes. Build 37 aprobada por el propietario para la entrega académica en iOS.
+
+## Publicación académica web verificada
+
+Se publicó EcoRuta 2.0 en la [URL original](https://rmsk563-creator.github.io/EcoRuta/) con el código `4713059` y el commit de Pages `0ef1a68`. La reversión conserva la rama actual de artefactos y puede restaurar `315c87c6`. Véase el [resultado del smoke en producción](QA.md). La actualización de AppCreator24 debe completarse con acceso al panel. El APK nativo ya está preparado para instalarse directamente en Android.
